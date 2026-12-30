@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thraphy — Internet Cafe 2004</title>
+<style>
+  :root {
+    --bg: #20232b;
+    --wall: #637b85;
+    --floor: #b4a28a;
+    --grid: #9f8d78;
+    --gold: #f6da8b;
+    --green: #aaffaa;
+    --btn: #ded4b9;
+    --panel: #2b303a;
+    --mono: 'Courier New', Courier, monospace;
+    --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: #fff;
+    font-family: var(--sans);
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 8px 10px 18px;
+  }
+
+  /* Üst Bilgi Çubuğu */
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+    padding: 8px 12px;
+    background: #181b22;
+    border: 1px solid #303645;
+    border-radius: 6px;
+    color: var(--green);
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: clamp(12px, 2.2vw, 15px);
+    margin-bottom: 8px;
+  }
+
+  .status-bar .stat {
+    white-space: nowrap;
+  }
+
+  /* Kafe Duvarı + Tabela */
+  .cafe-frame {
+    border: 2px solid #39404d;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--floor);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .cafe-wall {
+    background: var(--wall);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 3px solid #485b63;
+  }
+
+  .cafe-sign {
+    background: #222e3b;
+    border: 3px solid #e7c57c;
+    color: var(--gold);
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: clamp(14px, 2.5vw, 19px);
+    line-height: 1.15;
+    text-align: center;
+    padding: 6px 18px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  .cafe-subtitle {
+    color: #fff;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: clamp(13px, 2.5vw, 19px);
+    text-align: center;
+    flex: 1 1 220px;
+  }
+
+  /* Zemin ve Masalar Izgarası */
+  .cafe-floor {
+    background-color: var(--floor);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    padding: 14px 10px 8px;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .seats-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px 8px;
+    align-items: end;
+  }
+
+  .seat-card {
+    appearance: none;
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    padding: 4px 2px 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+    color: inherit;
+    font: inherit;
+    touch-action: manipulation;
+  }
+
+  .seat-card:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(73, 54, 42, 0.45);
+  }
+
+  .seat-card:active {
+    transform: scale(0.97);
+  }
+
+  .bubble-slot {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    margin-bottom: 2px;
+  }
+
+  .speech-bubble {
+    position: relative;
+    width: 96%;
+    max-width: 160px;
+    background: #fff9df;
+    border: 1.5px solid #343434;
+    border-radius: 3px;
+    padding: 4px 5px;
+    color: #1c1c1c;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.18;
+    text-align: center;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .speech-bubble.drink {
+    background: #dff6ff;
+  }
+
+  .speech-bubble.food {
+    background: #ffeccb;
+  }
+
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    left: 20%;
+    bottom: -7px;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid #343434;
+  }
+
+  .speech-bubble::before {
+    content: '';
+    position: absolute;
+    left: calc(20% + 1px);
+    bottom: -5px;
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 6px solid #fff9df;
+    z-index: 1;
+  }
+
+  .speech-bubble.drink::before { border-top-color: #dff6ff; }
+  .speech-bubble.food::before { border-top-color: #ffeccb; }
+
+  .seat-svg {
+    width: 100%;
+    max-width: 140px;
+    height: auto;
+    display: block;
+    shape-rendering: crispEdges;
+  }
+
+  .seat-status {
+    margin-top: 2px;
+    min-height: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    font-family: var(--mono);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .status-empty {
+    color: #50483d;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  .status-broken {
+    color: #b32020;
+    font-size: 13px;
+    animation: blinkErr 1s steps(2, start) infinite;
+  }
+
+  .status-broken-sub {
+    color: #502820;
+    font-size: 10px;
+  }
+
+  .status-user {
+    color: #2f2a23;
+    font-size: 10px;
+    opacity: 0.9;
+  }
+
+  @keyframes blinkErr {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.55; }
+  }
+
+  .floor-footer {
+    margin-top: 14px;
+    padding: 6px 8px 2px;
+    border-top: 2px dashed rgba(80, 72, 61, 0.35);
+    color: #26211c;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: clamp(11px, 1.8vw, 13px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: center;
+  }
+
+  /* Düğme Çubukları */
+  .controls {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn {
+    appearance: none;
+    background: var(--btn);
+    color: #181a1f;
+    border: 2px outset #f2ecdc;
+    border-radius: 3px;
+    padding: 7px 10px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: filter 0.1s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  .btn:active:not(:disabled) {
+    border-style: inset;
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-report { background: #d4e4f7; border-color: #eaf2fc; font-weight: 700; }
+  .btn-save { background: #d6f0d6; border-color: #ecfaec; font-weight: 700; }
+  .btn-load { background: #f3e5c3; border-color: #faf3e2; font-weight: 700; }
+  .btn-danger { background: #f7c5c5; border-color: #fde3e3; font-weight: 700; }
+  .btn-gold { background: var(--gold); border-color: #fff0be; font-weight: 700; }
+
+  .badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: #b32020;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .badge.blue { background: #1d5d8c; }
+  .badge.amber { background: #b86b00; }
+
+  /* Olay Günlüğü */
+  .log-box {
+    margin-top: 8px;
+    min-height: 40px;
+    background: #181b22;
+    border: 1px solid #303645;
+    border-radius: 5px;
+    padding: 8px 12px;
+    color: #f3f4f6;
+    font-size: 13px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Modal Pencereleri */
+  .modal-root {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    pointer-events: none;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 12, 18, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    pointer-events: auto;
+    overflow-y: auto;
+  }
+
+  .modal-window {
+    background: #ece9d8;
+    color: #1c1c1c;
+    border: 3px solid #3b5998;
+    border-radius: 6px;
+    width: 100%;
+    max-width: 720px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+  }
+
+  .modal-window.narrow { max-width: 460px; }
+
+  .modal-window.dark {
+    background: var(--bg);
+    color: #fff;
+    border-color: #e7c57c;
+    max-width: 560px;
+  }
+
+  .modal-titlebar {
+    background: linear-gradient(90deg, #1f3c73, #3a68ad);
+    color: #fff;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .modal-window.dark .modal-titlebar {
+    background: #222e3b;
+    color: var(--gold);
+    font-family: var(--mono);
+  }
+
+  .modal-close {
+    appearance: none;
+    background: #c94a38;
+    color: #fff;
+    border: 1px solid #f5b3a9;
+    border-radius: 3px;
+    width: 26px;
+    height: 24px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .modal-body {
+    padding: 12px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+  }
+
+  .cols-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .group-box {
+    border: 1px solid #b5b19d;
+    background: #f6f4ea;
+    border-radius: 4px;
+    padding: 8px;
+  }
+
+  .group-title {
+    font-weight: 700;
+    font-size: 13px;
+    margin: 0 0 8px;
+    color: #1f3c73;
+    border-bottom: 1px solid #d7d3c2;
+    padding-bottom: 4px;
+  }
+
+  .list-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .item-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    background: #e3e0d1;
+    border: 2px outset #f8f6ec;
+    border-radius: 3px;
+    color: #1a1a1a;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .item-btn:hover:not(:disabled) { background: #ebe8da; }
+  .item-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .stock-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    border-bottom: 1px dashed #d7d3c2;
+    font-size: 12.5px;
+  }
+
+  .stock-row:last-child { border-bottom: none; }
+  .stock-label { font-weight: 700; }
+
+  .stock-ok { color: #1f6b24; }
+  .stock-low { color: #b86b00; }
+  .stock-zero { color: #b32020; }
+
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .modal-msg {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 6px 0 10px;
+  }
+
+  .modal-sub {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+
+  /* Rapor Modal */
+  .report-header {
+    text-align: center;
+    font-family: var(--mono);
+    margin-bottom: 10px;
+  }
+
+  .report-header h3 {
+    margin: 0 0 4px;
+    color: var(--gold);
+    font-size: 18px;
+  }
+
+  .report-box {
+    background: var(--panel);
+    border: 1px solid #3f4756;
+    border-radius: 5px;
+    padding: 10px;
+  }
+
+  .report-box h4 {
+    margin: 0 0 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    border-bottom: 1px solid #444d5d;
+    padding-bottom: 4px;
+  }
+
+  .report-box.inc h4 { color: #7ef08a; }
+  .report-box.exp h4 { color: #ff8b8b; }
+
+  .rep-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 3px 0;
+  }
+
+  .rep-row.total {
+    border-top: 1px solid #4a5364;
+    margin-top: 4px;
+    padding-top: 6px;
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .report-box.inc .rep-val { color: #7ef08a; }
+  .report-box.exp .rep-val { color: #ff8b8b; }
+
+  .rep-chart {
+    margin-top: 10px;
+    background: #181b22;
+    border: 1px solid #3c4352;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 50px 1fr 72px;
+    align-items: center;
+    gap: 8px;
+    margin: 5px 0;
+  }
+
+  .bar-track {
+    height: 16px;
+    background: #232833;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar-fill-inc { height: 100%; background: #4caf50; }
+  .bar-fill-exp { height: 100%; background: #e05252; }
+
+  .rep-summary {
+    margin-top: 10px;
+    background: var(--panel);
+    border-radius: 5px;
+    padding: 10px;
+    text-align: center;
+    font-family: var(--mono);
+  }
+
+  .rep-net { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .rep-meta { font-size: 12px; color: #d6dde6; margin: 2px 0; }
+
+  .rep-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  /* Mini Oyun Canvas */
+  .mini-canvas {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    aspect-ratio: 380 / 260;
+    background: #172b24;
+    border: 2px solid #394d44;
+    border-radius: 4px;
+    display: block;
+    margin: 0 auto;
+    touch-action: manipulation;
+    cursor: crosshair;
+  }
+
+  /* Tablet & Mobil Düzeni */
+  @media (max-width: 919px) {
+    .seats-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .app { padding: 6px 6px 14px; }
+    .cafe-wall { justify-content: center; padding: 8px 10px; }
+    .cafe-floor { padding: 10px 6px 6px; min-height: 280px; }
+    .seats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 6px;
+    }
+    .speech-bubble { font-size: 10.5px; }
+    .btn {
+      flex: 1 1 calc(50% - 6px);
+      padding: 9px 6px;
+      font-size: 12px;
+      text-align: center;
+    }
+    .btn-row.row2 .btn {
+      flex: 1 1 calc(33.33% - 6px);
+      font-size: 11.5px;
+      padding: 9px 4px;
+    }
+    .cols-2 {
+      grid-template-columns: 1fr;
+    }
+    .modal-body { padding: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="statusBar" class="status-bar"></div>
+
+  <div class="cafe-frame">
+    <div class="cafe-wall">
+      <div class="cafe-sign">THRAPHY<br>INTERNET CAFE</div>
+      <div class="cafe-subtitle">2004 &nbsp;&bull;&nbsp; PC / PLAYSTATION 2</div>
+    </div>
+    <div class="cafe-floor">
+      <div id="seatsGrid" class="seats-grid"></div>
+      <div id="floorFooter" class="floor-footer"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-row row1">
+      <button class="btn" id="btnShop">Oyun CD marketi</button>
+      <button class="btn" id="btnHardware">Donanım marketi</button>
+      <button class="btn" id="btnAnswer">Müşteriye cevap ver</button>
+      <button class="btn" id="btnServe">Kantin / Sipariş</button>
+      <button class="btn" id="btnCanteen">Kantin deposu</button>
+      <button class="btn" id="btnRepair">Tamir et</button>
+      <button class="btn" id="btnPlay">Mini oyun oyna</button>
+      <button class="btn" id="btnRestart">Yeniden başlat</button>
+    </div>
+    <div class="btn-row row2">
+      <button class="btn btn-report" id="btnReport">Gün sonu raporu</button>
+      <button class="btn btn-save" id="btnSave">Oyunu kaydet (JSON)</button>
+      <button class="btn btn-load" id="btnLoad">Kayıttan yükle</button>
+    </div>
+  </div>
+
+  <div id="logBox" class="log-box"></div>
+</div>
+
+<input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+<div id="modalRoot" class="modal-root"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const CATALOG = {
+    // Mevcut oyunlar
+    'Counter-Strike 1.6': ['PC', 120],
+    'GTA Vice City': ['PC', 150],
+    'Age of Empires II': ['PC', 100],
+    'PES 4': ['PS2', 140],
+    'FIFA 2005': ['PS2', 130],
+    'Tekken 5': ['PS2', 180],
+    // 2004'ün en iyi PC oyunları
+    'Half-Life 2': ['PC', 200],
+    'World of Warcraft': ['PC', 220],
+    'Need for Speed: Underground 2': ['PC', 170],
+    'Doom 3': ['PC', 180],
+    'Far Cry': ['PC', 160],
+    'Counter-Strike: Source': ['PC', 160],
+    'The Sims 2': ['PC', 150],
+    'Unreal Tournament 2004': ['PC', 140],
+    'Rome: Total War': ['PC', 160],
+    // PlayStation 2 için 2004 oyunları
+    'GTA San Andreas': ['PS2', 220],
+    'Metal Gear Solid 3': ['PS2', 190],
+    'Burnout 3: Takedown': ['PS2', 160],
+    'Def Jam: Fight for NY': ['PS2', 170],
+    'SmackDown! vs. Raw': ['PS2', 160],
+    'Ratchet & Clank 3': ['PS2', 150],
+    'Prince of Persia: Warrior Within': ['PS2', 170],
+    'Star Wars: Battlefront': ['PS2', 160],
+    'Jak 3': ['PS2', 150],
+  };
+
+  const MENU = {
+    'Su': 4, 'Çay': 5, 'Ayran': 6, 'Gazoz': 7, 'Kola': 9,
+    'Bisküvi': 6, 'Simit': 7, 'Cips': 10, 'Tost': 15, 'Hamburger': 22,
+  };
+
+  const DRINKS = new Set(['Su', 'Çay', 'Ayran', 'Gazoz', 'Kola']);
+
+  const WHOLESALE = {
+    'Su': [10, 18], 'Çay': [10, 20], 'Ayran': [10, 28], 'Gazoz': [10, 35], 'Kola': [10, 45],
+    'Bisküvi': [8, 24], 'Simit': [8, 28], 'Cips': [8, 44], 'Tost': [6, 48], 'Hamburger': [6, 72],
+  };
+
+  const UPGRADES = {
+    PC: {
+      1: ['Standart', 0],
+      2: ['RAM + FX 5200', 140],
+      3: ['LCD + Radeon 9800', 240],
+    },
+    PS2: {
+      1: ['Standart', 0],
+      2: ['2. Kol + MemCard', 150],
+      3: ['Slim + Büyük TV', 250],
+    },
+  };
+
+  const VALID_QUESTIONS = ['Biraz daha süre?', 'Oyun çok kasıyor!', 'Yeni CD alır mısın?'];
+  const CUSTOMER_NAMES = ['Ali', 'Efe', 'Mert', 'Deniz', 'Ece', 'Can', 'Berk'];
+  const SHIRT_COLORS = ['#a83f40', '#426da0', '#638747', '#a77c38'];
+  const PC_ISSUES = ['Mavi ekran!', 'Sistem kilitlendi!', 'Kablo koptu!', 'Fan arızası!'];
+  const PS2_ISSUES = ['Disk okumuyor!', 'Kol bozuldu!', 'Aşırı ısındı!'];
+  const SCREEN_DOTS = ['#8cba65', '#e2bd62', '#91b9d2'];
+
+  const QUESTION_OPTIONS = {
+    'Biraz daha süre?': ['Tabii, 5 saniye hediye!', 'Maalesef, süre dolunca kalkmalısın.'],
+    'Oyun çok kasıyor!': ['Ayarları düzeltiyorum.', 'Şimdilik böyle idare et.'],
+    'Yeni CD alır mısın?': ['Markete bakacağım.', 'Şimdilik bütçem yok.'],
+  };
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const els = {
+    statusBar: document.getElementById('statusBar'),
+    seatsGrid: document.getElementById('seatsGrid'),
+    floorFooter: document.getElementById('floorFooter'),
+    logBox: document.getElementById('logBox'),
+    modalRoot: document.getElementById('modalRoot'),
+    fileInput: document.getElementById('fileInput'),
+    btnAnswer: document.getElementById('btnAnswer'),
+    btnServe: document.getElementById('btnServe'),
+    btnCanteen: document.getElementById('btnCanteen'),
+    btnRepair: document.getElementById('btnRepair'),
+  };
+
+  const state = {
+    money: 750,
+    income: 0,
+    expense: 0,
+    clock: 0,
+    over: false,
+    paused: false,
+    games: new Set(),
+    stock: {},
+    daily: null,
+    history: [],
+    people: [],
+    questions: [],
+    orders: [],
+    seats: [],
+    reportOpen: false,
+  };
+
+  const modalStack = [];
+
+  // Yardımcı fonksiyonlar
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const safeHex = (col, fallback = '#426da0') => (/^#[0-9a-fA-F]{3,6}$/.test(col) ? col : fallback);
+
+  function el(tag, attrs = {}, children = []) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'className') node.className = v;
+      else if (k === 'text') node.textContent = v;
+      else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (k === 'disabled') node.disabled = Boolean(v);
+      else node.setAttribute(k, v);
+    }
+    for (const c of children) {
+      if (c != null) node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    }
+    return node;
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      node.setAttribute(k, String(v));
+    }
+    return node;
+  }
+
+  function setLog(msg) {
+    els.logBox.textContent = msg;
+  }
+
+  function newDaily(startMoney) {
+    return {
+      baslangic: startMoney == null ? state.money : startMoney,
+      oturum: 0,
+      kantin: 0,
+      oyun_cd: 0,
+      donanim: 0,
+      kantin_alis: 0,
+      tamir: 0,
+      kira: 0,
+      musteri: 0,
+      urun: 0,
+    };
+  }
+
+  function buildSummary(dayNum, d, status = 'Tamamlandı', endMoney = null) {
+    const gelir = d.oturum + d.kantin;
+    const gider = d.oyun_cd + d.donanim + d.kantin_alis + d.tamir + d.kira;
+    return {
+      gun: dayNum,
+      durum: status,
+      baslangic: d.baslangic,
+      oturum: d.oturum,
+      kantin: d.kantin,
+      oyun_cd: d.oyun_cd,
+      donanim: d.donanim,
+      kantin_alis: d.kantin_alis,
+      tamir: d.tamir,
+      kira: d.kira,
+      gelir,
+      gider,
+      net: gelir - gider,
+      bitis: endMoney == null ? state.money : endMoney,
+      musteri: d.musteri,
+      urun: d.urun,
+    };
+  }
+
+  function finalizeDay() {
+    const dayNum = Math.floor(state.clock / 60);
+    const status = state.money < 0 ? 'İFLAS!' : 'Tamamlandı';
+    const summary = buildSummary(dayNum, state.daily, status, state.money);
+    state.history.push(summary);
+    state.daily = newDaily(state.money);
+    return summary;
+  }
+
+  // Modal yöneticisi
+  function openModal({ title, className = '', body, onClose = null, allowClose = true }) {
+    const backdrop = el('div', { className: 'modal-backdrop' });
+    const win = el('div', { className: `modal-window ${className}`.trim() });
+    const titlebar = el('div', { className: 'modal-titlebar' }, [
+      el('span', { text: title }),
+    ]);
+
+    let closed = false;
+    const entry = {
+      backdrop,
+      close() {
+        if (closed) return;
+        closed = true;
+        const idx = modalStack.indexOf(entry);
+        if (idx !== -1) modalStack.splice(idx, 1);
+        backdrop.remove();
+        if (onClose) onClose();
+      },
+      allowClose,
+    };
+
+    if (allowClose) {
+      titlebar.appendChild(el('button', {
+        className: 'modal-close',
+        text: '×',
+        'aria-label': 'Kapat',
+        onClick: () => entry.close(),
+      }));
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) entry.close();
+      });
+    }
+
+    const bodyEl = el('div', { className: 'modal-body' });
+    if (body) bodyEl.appendChild(body);
+    win.appendChild(titlebar);
+    win.appendChild(bodyEl);
+    backdrop.appendChild(win);
+    els.modalRoot.appendChild(backdrop);
+    modalStack.push(entry);
+    return { ...entry, bodyEl };
+  }
+
+  function closeAllModals() {
+    while (modalStack.length > 0) {
+      modalStack[modalStack.length - 1].close();
+    }
+    state.reportOpen = false;
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalStack.length > 0) {
+      const top = modalStack[modalStack.length - 1];
+      if (top.allowClose) top.close();
+    }
+  });
+
+  function showNotice(title, msg) {
+    const body = el('div', {}, [
+      el('div', { className: 'modal-msg', text: msg }),
+      el('div', { className: 'modal-actions' }),
+    ]);
+    const m = openModal({ title, className: 'narrow', body });
+    body.lastChild.appendChild(el('button', {
+      className: 'btn',
+      text: 'Tamam',
+      onClick: () => m.close(),
+    }));
+  }
+
+  function showConfirm(title, msg, onYes) {
+    const body = el('div', {}, [
+      el('div', { className: 'modal-msg', text: msg }),
+      el('div', { className: 'modal-actions' }),
+    ]);
+    const m = openModal({ title, className: 'narrow', body });
+    body.lastChild.appendChild(el('button', {
+      className: 'btn btn-gold',
+      text: 'Evet',
+      onClick: () => {
+        m.close();
+        onYes();
+      },
+    }));
+    body.lastChild.appendChild(el('button', {
+      className: 'btn',
+      text: 'Vazgeç',
+      onClick: () => m.close(),
+    }));
+  }
+
+  // Piksel SVG çizimi (orijinal Tkinter koordinatlarının vektör karşılığı)
+  function createSeatSvg(s) {
+    const p = s.user;
+    const broken = s.broken;
+    const lvl = s.level;
+    const svg = svgEl('svg', {
+      viewBox: '0 0 120 138',
+      class: 'seat-svg',
+      'aria-hidden': 'true',
+    });
+
+    const bezel = { 1: '#c6c3ac', 2: '#9aa4ad', 3: '#2d333b' }[lvl];
+    const bezelOut = lvl === 3 ? '#5599cc' : '#444444';
+
+    // Masa
+    svg.appendChild(svgEl('rect', { x: 0, y: 24, width: 120, height: 49, fill: '#785039', stroke: '#49362a', 'stroke-width': 3 }));
+    // Monitör çerçevesi
+    svg.appendChild(svgEl('rect', { x: 13, y: 2, width: 63, height: 48, fill: bezel, stroke: bezelOut, 'stroke-width': 3 }));
+
+    if (broken) {
+      svg.appendChild(svgEl('rect', { x: 20, y: 9, width: 49, height: 31, fill: '#0000aa' }));
+      const errTxt = svgEl('text', {
+        x: 44.5, y: 27, 'text-anchor': 'middle', fill: '#ffffff',
+        'font-family': 'Courier New, monospace', 'font-size': 10, 'font-weight': 'bold',
+      });
+      errTxt.textContent = 'HATA!';
+      svg.appendChild(errTxt);
+      svg.appendChild(svgEl('rect', { x: 24, y: 0, width: 7, height: 5, fill: '#e04f4f' }));
+      svg.appendChild(svgEl('rect', { x: 56, y: 0, width: 7, height: 4, fill: '#ffdd55' }));
+      svg.appendChild(svgEl('rect', { x: 40, y: 0, width: 6, height: 3, fill: '#888888' }));
+    } else {
+      const screenOn = p && lvl === 3 ? '#1d566e' : (p ? '#23485c' : '#25282c');
+      svg.appendChild(svgEl('rect', { x: 20, y: 9, width: 49, height: 31, fill: screenOn }));
+      if (p) {
+        for (let j = 0; j < 5; j++) {
+          svg.appendChild(svgEl('rect', {
+            x: 23 + j * 8,
+            y: 13 + (j % 2) * 9,
+            width: 5,
+            height: 6,
+            fill: SCREEN_DOTS[j % 3],
+          }));
+        }
+      }
+    }
+
+    if (lvl === 3) {
+      svg.appendChild(svgEl('rect', { x: 63, y: 43, width: 8, height: 3, fill: '#44ddff' }));
+    }
+
+    // Monitör ayağı
+    svg.appendChild(svgEl('rect', { x: 37, y: 50, width: 16, height: 7, fill: lvl < 3 ? '#aaa895' : '#4b5563' }));
+
+    // Kasa / PS2
+    const caseCol = s.kind === 'PS2'
+      ? (lvl === 3 ? '#24272b' : '#35383c')
+      : (lvl === 3 ? '#3b424c' : '#d1cbb4');
+    const textCol = (s.kind === 'PS2' || lvl === 3) ? '#ffffff' : '#333333';
+    const lvlCol = (s.kind === 'PS2' || lvl === 3)
+      ? { 1: '#aaaaaa', 2: '#9be564', 3: '#ffd859' }[lvl]
+      : { 1: '#555555', 2: '#1f6b24', 3: '#b35900' }[lvl];
+
+    svg.appendChild(svgEl('rect', { x: 82, y: 25, width: 30, height: 35, fill: caseCol, stroke: '#555555', 'stroke-width': 1 }));
+    const kindTxt = svgEl('text', {
+      x: 97, y: 39, 'text-anchor': 'middle', fill: textCol,
+      'font-family': 'Courier New, monospace', 'font-size': 9.5, 'font-weight': 'bold',
+    });
+    kindTxt.textContent = s.kind;
+    svg.appendChild(kindTxt);
+
+    const lvlTxt = svgEl('text', {
+      x: 97, y: 53, 'text-anchor': 'middle', fill: lvlCol,
+      'font-family': 'Courier New, monospace', 'font-size': 9.5, 'font-weight': 'bold',
+    });
+    lvlTxt.textContent = `S${lvl}`;
+    svg.appendChild(lvlTxt);
+
+    // Klavye
+    svg.appendChild(svgEl('rect', { x: 20, y: 63, width: 50, height: 8, fill: lvl === 3 ? '#2b2e33' : '#ddd8c8', stroke: '#777777', 'stroke-width': 1 }));
+
+    // Müşteri (piksel karakter)
+    if (!broken && p) {
+      const px = 44;
+      const py = 56;
+      const skin = '#e8b080';
+      const shirt = safeHex(p.color);
+      const parts = [
+        [8, 0, 20, 8, '#352923'],
+        [4, 8, 28, 20, skin],
+        [8, 28, 20, 8, skin],
+        [0, 36, 36, 24, shirt],
+        [0, 60, 12, 16, '#343d59'],
+        [24, 60, 12, 16, '#343d59'],
+        [0, 76, 12, 6, '#242424'],
+        [24, 76, 12, 6, '#242424'],
+        [8, 14, 4, 4, '#222222'],
+        [24, 14, 4, 4, '#222222'],
+      ];
+      for (const [dx, dy, w, h, col] of parts) {
+        svg.appendChild(svgEl('rect', { x: px + dx, y: py + dy, width: w, height: h, fill: col }));
+      }
+      svg.appendChild(svgEl('rect', { x: px + 12, y: py + 23, width: 12, height: 3, fill: p.mood < 40 ? '#aa3333' : '#54352a' }));
+      if (p.mood < 40) {
+        svg.appendChild(svgEl('line', { x1: px + 7, y1: py + 10, x2: px + 14, y2: py + 14, stroke: '#222222', 'stroke-width': 3 }));
+        svg.appendChild(svgEl('line', { x1: px + 22, y1: py + 14, x2: px + 29, y2: py + 10, stroke: '#222222', 'stroke-width': 3 }));
+      }
+    }
+
+    return svg;
+  }
+
+  function setButtonBadge(btn, baseText, count, cls = '') {
+    btn.textContent = baseText;
+    if (count > 0) {
+      btn.appendChild(el('span', { className: `badge ${cls}`.trim(), text: String(count) }));
+    }
+  }
+
+  function render() {
+    // Üst çubuk
+    const day = Math.floor(state.clock / 60) + 1;
+    const hour = String(8 + Math.floor((state.clock % 60) / 5)).padStart(2, '0');
+    els.statusBar.textContent = '';
+    for (const txt of [
+      `Para: ${state.money} TL`,
+      `Gelir: ${state.income}`,
+      `Gider: ${state.expense}`,
+      `Gün: ${day}`,
+      `Saat: ${hour}:00`,
+    ]) {
+      els.statusBar.appendChild(el('span', { className: 'stat', text: txt }));
+    }
+
+    // Masalar
+    els.seatsGrid.textContent = '';
+    state.seats.forEach((s, i) => {
+      const p = s.user;
+      const card = el('button', {
+        className: 'seat-card',
+        type: 'button',
+        'aria-label': `${i + 1}. ${s.kind} masası`,
+        onClick: () => handleSeatClick(s),
+      });
+
+      const bubbleSlot = el('div', { className: 'bubble-slot' });
+      if (!s.broken && p) {
+        const order = state.orders.find((o) => o[0] === p);
+        let bCls = 'speech-bubble';
+        if (order) bCls += DRINKS.has(order[1]) ? ' drink' : ' food';
+        bubbleSlot.appendChild(el('div', {
+          className: bCls,
+          text: p.speech || p.game,
+        }));
+      }
+      card.appendChild(bubbleSlot);
+      card.appendChild(createSeatSvg(s));
+
+      const status = el('div', { className: 'seat-status' });
+      if (s.broken) {
+        status.appendChild(el('span', { className: 'status-broken', text: 'BOZUK!' }));
+        status.appendChild(el('span', { className: 'status-broken-sub', text: '(Tıkla: Tamir)' }));
+      } else if (p) {
+        status.appendChild(el('span', { className: 'status-user', text: `${p.name} • ${p.time}sn` }));
+      } else {
+        status.appendChild(el('span', { className: 'status-empty', text: 'BOŞ' }));
+      }
+      card.appendChild(status);
+      els.seatsGrid.appendChild(card);
+    });
+
+    const brokenCount = state.seats.filter((s) => s.broken).length;
+    const emptyStock = Object.values(state.stock).filter((v) => v === 0).length;
+    els.floorFooter.textContent = `GİRİŞ  /  ${state.questions.length} soru  /  ${state.orders.length} sipariş  /  ${brokenCount} bozuk  /  ${emptyStock} tükenen ürün`;
+
+    setButtonBadge(els.btnAnswer, 'Müşteriye cevap ver', state.questions.length, 'amber');
+    setButtonBadge(els.btnServe, 'Kantin / Sipariş', state.orders.length, 'blue');
+    setButtonBadge(els.btnCanteen, 'Kantin deposu', emptyStock, '');
+    setButtonBadge(els.btnRepair, 'Tamir et', brokenCount, '');
+  }
+
+  function resetGame() {
+    closeAllModals();
+    state.money = 750;
+    state.income = 0;
+    state.expense = 0;
+    state.clock = 0;
+    state.over = false;
+    state.paused = false;
+    state.games = new Set(['Counter-Strike 1.6', 'PES 4']);
+    state.stock = {};
+    for (const k of Object.keys(MENU)) state.stock[k] = 5;
+    state.daily = newDaily(state.money);
+    state.history = [];
+    state.people = [];
+    state.questions = [];
+    state.orders = [];
+    state.seats = ['PC', 'PC', 'PC', 'PS2'].map((kind) => ({
+      kind, user: null, broken: false, level: 1,
+    }));
+    setLog('2004 yılı. Kafen açıldı! Boş masaya tıklayarak oyun oynayabilirsin.');
+    render();
+  }
+
+  function arrive() {
+    const free = state.seats.filter((s) =>
+      !s.user && !s.broken && [...state.games].some((g) => CATALOG[g][0] === s.kind)
+    );
+    if (!free.length) return;
+    const s = pick(free);
+    const matchingGames = [...state.games].filter((g) => CATALOG[g][0] === s.kind);
+    const game = pick(matchingGames);
+    const mood = Math.min(100, 75 + (s.level - 1) * 5);
+    const p = {
+      name: pick(CUSTOMER_NAMES),
+      color: pick(SHIRT_COLORS),
+      mood,
+      time: randInt(12, 25),
+      game,
+      speech: 'Selam!',
+    };
+    s.user = p;
+    state.people.push(p);
+    setLog(`${p.name} geldi: ${game} (${s.kind} Sv.${s.level})`);
+  }
+
+  function removeCustomer(p) {
+    state.people = state.people.filter((x) => x !== p);
+    state.questions = state.questions.filter((q) => q[0] !== p);
+    state.orders = state.orders.filter((o) => o[0] !== p);
+  }
+
+  function tick() {
+    if (state.over || state.paused) return;
+    state.clock += 1;
+
+    if (Math.random() < 0.42) arrive();
+
+    const working = state.seats.filter((s) => !s.broken);
+    if (working.length && Math.random() < 0.045) {
+      const s = pick(working);
+      const resist = { 1: 0, 2: 0.5, 3: 0.8 }[s.level];
+      if (Math.random() >= resist) {
+        s.broken = true;
+        const issue = s.kind === 'PC' ? pick(PC_ISSUES) : pick(PS2_ISSUES);
+        if (s.user) {
+          const p = s.user;
+          p.mood = Math.max(0, p.mood - 25);
+          s.user = null;
+          removeCustomer(p);
+          setLog(`${s.kind} bozuldu (${issue}) ${p.name} kalktı. Tıklayıp tamir et!`);
+        } else {
+          setLog(`Boş ${s.kind} bozuldu (${issue}) Tıklayıp tamir et!`);
+        }
+      }
+    }
+
+    const menuKeys = Object.keys(MENU);
+    for (const s of state.seats) {
+      const p = s.user;
+      if (!p) continue;
+      p.time -= 1;
+      const hasQ = state.questions.some((q) => q[0] === p);
+      const hasO = state.orders.some((o) => o[0] === p);
+      if (!hasQ && !hasO) {
+        p.speech = '';
+        if (Math.random() < 0.13) {
+          p.mood = Math.max(0, p.mood - 20);
+          p.speech = p.mood < 40 ? 'Of! Yine yenildim!' : 'Güzel maç!';
+        } else if (Math.random() < 0.09) {
+          const qPool = ['Biraz daha süre?', 'Yeni CD alır mısın?'];
+          if (s.level < 3) qPool.push('Oyun çok kasıyor!');
+          const q = pick(qPool);
+          state.questions.push([p, q]);
+          p.speech = q;
+        } else if (Math.random() < 0.08) {
+          const item = pick(menuKeys);
+          state.orders.push([p, item]);
+          p.speech = `${item} alabilir miyim?`;
+        }
+      }
+      if (p.time <= 0) {
+        const base = s.kind === 'PC' ? 18 : 25;
+        const lvlBonus = (s.level - 1) * (s.kind === 'PC' ? 7 : 9);
+        const pay = base + lvlBonus + (p.mood >= 80 ? 5 : 0);
+        state.money += pay;
+        state.income += pay;
+        state.daily.oturum += pay;
+        state.daily.musteri += 1;
+        s.user = null;
+        removeCustomer(p);
+        setLog(`${p.name} ayrıldı, ${pay} TL ödedi (${s.kind} Sv.${s.level}).`);
+      }
+    }
+
+    if (state.clock % 60 === 0) {
+      const cost = 65 + state.seats.length * 12;
+      state.money -= cost;
+      state.expense += cost;
+      state.daily.kira += cost;
+      const summary = finalizeDay();
+      if (state.money < 0) {
+        state.over = true;
+        setLog(`Kira ve elektrik (${cost} TL) sonrası İFLAS! Yeniden başlat düğmesine bas.`);
+      } else {
+        setLog(`Gün ${summary.gun} sona erdi! Kira ve elektrik: ${cost} TL`);
+      }
+      render();
+      openReport(true);
+      return;
+    }
+
+    if (state.money < 0) {
+      state.over = true;
+      setLog('İFLAS! Yeniden başlat düğmesine bas.');
+    }
+
+    render();
+  }
+
+  function buy(price, action, cat = 'diger') {
+    if (state.over) return false;
+    if (state.money < price) {
+      showNotice('Market', 'Yetersiz para.');
+      return false;
+    }
+    state.money -= price;
+    state.expense += price;
+    if (Object.prototype.hasOwnProperty.call(state.daily, cat)) {
+      state.daily[cat] += price;
+    }
+    action();
+    render();
+    return true;
+  }
+
+  // 1. Oyun CD Marketi
+  function openShop() {
+    const cols = el('div', { className: 'cols-2' });
+    const stacks = {};
+    for (const kind of ['PC', 'PS2']) {
+      const box = el('div', { className: 'group-box' });
+      box.appendChild(el('h4', { className: 'group-title', text: `${kind} Oyunları` }));
+      const st = el('div', { className: 'list-stack' });
+      box.appendChild(st);
+      cols.appendChild(box);
+      stacks[kind] = st;
+    }
+
+    for (const [game, [kind, price]] of Object.entries(CATALOG)) {
+      const owned = state.games.has(game);
+      const b = el('button', {
+        className: 'item-btn',
+        disabled: owned,
+      });
+      const syncBtn = () => {
+        b.textContent = '';
+        if (state.games.has(game)) {
+          b.disabled = true;
+          b.appendChild(el('span', { text: `${game} — Satın alındı` }));
+        } else {
+          b.disabled = false;
+          b.appendChild(el('span', { text: game }));
+          b.appendChild(el('span', { text: `${price} TL` }));
+        }
+      };
+      syncBtn();
+      b.addEventListener('click', () => {
+        if (!state.games.has(game)) {
+          buy(price, () => state.games.add(game), 'oyun_cd');
+        }
+        syncBtn();
+      });
+      stacks[kind].appendChild(b);
+    }
+
+    openModal({ title: '2004 — Oyun CD marketi', body: cols });
+  }
+
+  // 2. Kantin Deposu
+  function openCanteenShop() {
+    const wrap = el('div');
+    const cols = el('div', { className: 'cols-2' });
+    const drinkBox = el('div', { className: 'group-box' }, [el('h4', { className: 'group-title', text: 'İçecekler' })]);
+    const foodBox = el('div', { className: 'group-box' }, [el('h4', { className: 'group-title', text: 'Yiyecekler' })]);
+    cols.appendChild(drinkBox);
+    cols.appendChild(foodBox);
+    wrap.appendChild(cols);
+
+    const labels = {};
+    const refillBtn = el('button', { className: 'btn btn-gold', style: 'width:100%; margin-top:10px;' });
+
+    function refresh() {
+      for (const [it, lbl] of Object.entries(labels)) {
+        const qty = state.stock[it];
+        lbl.className = 'stock-label ' + (qty === 0 ? 'stock-zero' : (qty <= 2 ? 'stock-low' : 'stock-ok'));
+        lbl.textContent = `${it} — Stok: ${qty} (Satış: ${MENU[it]} TL)`;
+      }
+      const lowItems = Object.keys(MENU).filter((it) => state.stock[it] <= 2);
+      if (!lowItems.length) {
+        refillBtn.disabled = true;
+        refillBtn.textContent = 'Tüm stoklar iyi durumda (2 ve altı ürün yok)';
+      } else {
+        const total = lowItems.reduce((sum, it) => sum + WHOLESALE[it][1], 0);
+        refillBtn.disabled = false;
+        refillBtn.textContent = `Azalanları (${lowItems.length} çeşit) toptan yenile — ${total} TL`;
+      }
+    }
+
+    refillBtn.addEventListener('click', () => {
+      const lowItems = Object.keys(MENU).filter((it) => state.stock[it] <= 2);
+      if (!lowItems.length) return;
+      const total = lowItems.reduce((sum, it) => sum + WHOLESALE[it][1], 0);
+      buy(total, () => {
+        for (const it of lowItems) state.stock[it] += WHOLESALE[it][0];
+        setLog(`${lowItems.length} ürünün stoğu toptan yenilendi (-${total} TL).`);
+        refresh();
+      }, 'kantin_alis');
+    });
+
+    for (const it of Object.keys(MENU)) {
+      const parent = DRINKS.has(it) ? drinkBox : foodBox;
+      const [packQty, packCost] = WHOLESALE[it];
+      const lbl = el('span', { className: 'stock-label' });
+      labels[it] = lbl;
+      const row = el('div', { className: 'stock-row' }, [
+        lbl,
+        el('button', {
+          className: 'btn',
+          text: `+${packQty} al (${packCost} TL)`,
+          style: 'padding:5px 8px; font-size:11.5px;',
+          onClick: () => {
+            buy(packCost, () => {
+              state.stock[it] += packQty;
+              setLog(`${packQty} adet ${it} depoya eklendi (-${packCost} TL). Yeni stok: ${state.stock[it]}`);
+              refresh();
+            }, 'kantin_alis');
+          },
+        }),
+      ]);
+      parent.appendChild(row);
+    }
+
+    wrap.appendChild(refillBtn);
+    refresh();
+    openModal({ title: 'Kantin Deposu — Stok ve Toptan Alış', body: wrap });
+  }
+
+  // 3. Donanım Marketi
+  function openHardware() {
+    const wrap = el('div');
+    const buyBox = el('div', { className: 'group-box', style: 'margin-bottom:10px;' }, [
+      el('h4', { className: 'group-title', text: 'Yeni Makine Satın Al (Maks. 12)' }),
+    ]);
+    const buyRow = el('div', { className: 'modal-actions', style: 'margin-top:4px;' });
+    buyBox.appendChild(buyRow);
+
+    const upgBox = el('div', { className: 'group-box' }, [
+      el('h4', { className: 'group-title', text: 'Mevcut Makineleri Yükselt (Sv.1 → Sv.3)' }),
+    ]);
+    const upgList = el('div', { className: 'list-stack' });
+    upgBox.appendChild(upgList);
+
+    function refreshUpgrades() {
+      upgList.textContent = '';
+      state.seats.forEach((s, i) => {
+        const lvl = s.level;
+        const curName = UPGRADES[s.kind][lvl][0];
+        const row = el('div', { className: 'stock-row' }, [
+          el('span', { className: 'stock-label', text: `${i + 1}. ${s.kind}  [Sv.${lvl} — ${curName}]` }),
+        ]);
+        if (lvl < 3) {
+          const [nextName, upgCost] = UPGRADES[s.kind][lvl + 1];
+          row.appendChild(el('button', {
+            className: 'btn',
+            style: 'padding:5px 9px; font-size:12px;',
+            text: `Sv.${lvl + 1}: ${nextName} (${upgCost} TL)`,
+            onClick: () => {
+              buy(upgCost, () => {
+                s.level = lvl + 1;
+                setLog(`${i + 1}. ${s.kind} Sv.${lvl + 1} (${nextName}) seviyesine yükseltildi!`);
+                refreshUpgrades();
+              }, 'donanim');
+            },
+          }));
+        } else {
+          row.appendChild(el('button', {
+            className: 'btn',
+            disabled: true,
+            style: 'padding:5px 9px; font-size:12px;',
+            text: 'Maksimum seviye (Sv.3)',
+          }));
+        }
+        upgList.appendChild(row);
+      });
+    }
+
+    for (const [kind, price] of [['PC', 280], ['PS2', 350]]) {
+      buyRow.appendChild(el('button', {
+        className: 'btn btn-gold',
+        text: `Yeni ${kind} satın al — ${price} TL`,
+        onClick: () => {
+          if (state.seats.length >= 12) {
+            showNotice('Market', 'Kafe dolu!');
+            return;
+          }
+          buy(price, () => {
+            state.seats.push({ kind, user: null, broken: false, level: 1 });
+            refreshUpgrades();
+          }, 'donanim');
+        },
+      }));
+    }
+
+    wrap.appendChild(buyBox);
+    wrap.appendChild(upgBox);
+    refreshUpgrades();
+    openModal({ title: 'Donanım marketi — Alım ve Yükseltme', body: wrap });
+  }
+
+  // 4. Tamir
+  function openRepair(seat = null) {
+    if (state.over) return;
+    const target = seat || state.seats.find((s) => s.broken);
+    if (!target) {
+      setLog('Şu anda bozuk makine yok.');
+      return;
+    }
+    if (!target.broken) return;
+    const idx = state.seats.indexOf(target) + 1;
+    const cost = target.kind === 'PC' ? 40 : 50;
+    let clicks = 0;
+
+    const diyBtn = el('button', {
+      className: 'btn btn-gold',
+      style: 'width:100%;',
+      text: 'Kendin tamir et (Ücretsiz — 3 tık kaldı)',
+    });
+
+    const fastBtn = el('button', {
+      className: 'btn',
+      style: 'width:100%;',
+      text: `Tamirci çağır (Hızlı — ${cost} TL)`,
+    });
+
+    const body = el('div', {}, [
+      el('div', { className: 'modal-msg', text: `${idx}. ${target.kind} arızalandı! Nasıl tamir edelim?` }),
+      el('div', { className: 'list-stack' }, [diyBtn, fastBtn]),
+    ]);
+
+    const m = openModal({ title: `${idx}. ${target.kind} tamiri`, className: 'narrow', body });
+
+    diyBtn.addEventListener('click', () => {
+      if (!target.broken) { m.close(); return; }
+      clicks += 1;
+      const left = 3 - clicks;
+      if (left > 0) {
+        diyBtn.textContent = `Kendin tamir et (Ücretsiz — ${left} tık kaldı)`;
+      } else {
+        target.broken = false;
+        setLog(`${idx}. ${target.kind} başarıyla tamir edildi!`);
+        m.close();
+        render();
+      }
+    });
+
+    fastBtn.addEventListener('click', () => {
+      if (!target.broken) { m.close(); return; }
+      if (state.money < cost) {
+        showNotice('Tamir', 'Yetersiz para! Ücretsiz kendin tamir edebilirsin.');
+        return;
+      }
+      buy(cost, () => {
+        target.broken = false;
+        setLog(`${idx}. ${target.kind} tamirci tarafından tamir edildi (-${cost} TL).`);
+        m.close();
+      }, 'tamir');
+    });
+  }
+
+  // 5. Kantin Sipariş Teslim
+  function openServe(customer = null) {
+    if (state.over) return;
+    if (!state.orders.length) {
+      setLog('Şu anda bekleyen yiyecek/içecek siparişi yok.');
+      return;
+    }
+    let order = customer ? state.orders.find((o) => o[0] === customer) : state.orders[0];
+    if (!order) order = state.orders[0];
+    const [p, item] = order;
+    const price = MENU[item];
+    const stockQty = state.stock[item];
+
+    const stack = el('div', { className: 'list-stack' });
+    const body = el('div', {}, [
+      el('div', { className: 'modal-msg', text: `${item} istiyor (${price} TL)` }),
+      el('div', {
+        className: 'modal-sub ' + (stockQty === 0 ? 'stock-zero' : ''),
+        text: `Depo stoğu: ${stockQty} adet`,
+      }),
+      stack,
+    ]);
+
+    const m = openModal({ title: `${p.name} sipariş veriyor`, className: 'narrow', body });
+
+    function deliver(ok) {
+      const idx = state.orders.findIndex((o) => o[0] === p && o[1] === item);
+      if (idx !== -1) {
+        if (ok) {
+          if (state.stock[item] <= 0) {
+            showNotice('Kantin', `${item} tükendi! Depodan yenilemelisin.`);
+            return;
+          }
+          state.stock[item] -= 1;
+          state.orders.splice(idx, 1);
+          state.money += price;
+          state.income += price;
+          state.daily.kantin += price;
+          state.daily.urun += 1;
+          p.mood = Math.min(100, p.mood + 15);
+          p.speech = DRINKS.has(item) ? 'Oh, ferahladım!' : 'Eline sağlık!';
+          setLog(`${p.name} ${item} aldı, ${price} TL ödedi. (Kalan stok: ${state.stock[item]})`);
+        } else {
+          state.orders.splice(idx, 1);
+          p.mood = Math.max(0, p.mood - 15);
+          p.speech = 'Peki, canım istemişti...';
+          setLog(`${p.name} istediği ${item} olmadığı için üzüldü.`);
+        }
+      }
+      m.close();
+      render();
+    }
+
+    if (stockQty > 0) {
+      stack.appendChild(el('button', {
+        className: 'btn btn-save',
+        text: `${item} ver (+${price} TL | Kalan: ${stockQty - 1})`,
+        onClick: () => deliver(true),
+      }));
+    } else {
+      stack.appendChild(el('button', {
+        className: 'btn',
+        disabled: true,
+        text: `${item} tükendi! (Stok: 0)`,
+      }));
+      stack.appendChild(el('button', {
+        className: 'btn btn-gold',
+        text: 'Kantin deposunu aç (Toptan al)',
+        onClick: () => {
+          m.close();
+          openCanteenShop();
+        },
+      }));
+    }
+    stack.appendChild(el('button', {
+      className: 'btn',
+      text: 'Maalesef şu an yok',
+      onClick: () => deliver(false),
+    }));
+  }
+
+  // 6. Müşteri Sorusu
+  function openAnswer(customer = null) {
+    if (!state.questions.length) {
+      setLog('Şu anda bekleyen soru yok.');
+      return;
+    }
+    let qPair = customer ? state.questions.find((q) => q[0] === customer) : state.questions[0];
+    if (!qPair) qPair = state.questions[0];
+    const [p, q] = qPair;
+
+    const stack = el('div', { className: 'list-stack' });
+    const body = el('div', {}, [
+      el('div', { className: 'modal-msg', text: q }),
+      stack,
+    ]);
+
+    const m = openModal({ title: `${p.name} soruyor`, className: 'narrow', body });
+
+    QUESTION_OPTIONS[q].forEach((label, i) => {
+      stack.appendChild(el('button', {
+        className: i === 0 ? 'btn btn-save' : 'btn',
+        text: label,
+        onClick: () => {
+          const idx = state.questions.findIndex((x) => x[0] === p && x[1] === q);
+          if (idx !== -1) {
+            const ok = i === 0;
+            state.questions.splice(idx, 1);
+            p.mood = Math.min(100, Math.max(0, p.mood + (ok ? 25 : -20)));
+            p.speech = ok ? 'Teşekkürler!' : 'Peki...';
+            if (ok && q === 'Biraz daha süre?') p.time += 5;
+          }
+          m.close();
+          render();
+        },
+      }));
+    });
+  }
+
+  // 7. Masa tıklama
+  function handleSeatClick(s) {
+    if (s.broken) openRepair(s);
+    else if (!s.user) openMiniGame(s);
+    else if (state.orders.some((o) => o[0] === s.user)) openServe(s.user);
+    else openAnswer(s.user);
+  }
+
+  // 8. Retro Mini Oyun — Hedef Vur (Hem fare hem dokunmatik)
+  function openMiniGame(seat = null) {
+    if (state.over) return;
+    const targetSeat = seat || state.seats.find((s) => !s.user && !s.broken);
+    if (!targetSeat) {
+      setLog('Boş ve sağlam makine yok!');
+      return;
+    }
+
+    const canvas = el('canvas', {
+      className: 'mini-canvas',
+      width: '380',
+      height: '260',
+    });
+    const ctx = canvas.getContext('2d');
+    const scoreLbl = el('div', {
+      className: 'modal-sub',
+      style: 'margin-top:8px;',
+      text: 'Puan: 0 — 20 saniye',
+    });
+
+    const body = el('div', {}, [canvas, scoreLbl]);
+    let score = 0;
+    let timeLeft = 20;
+    let active = true;
+    let box = { x: 100, y: 80, s: 30 };
+
+    function drawTarget() {
+      ctx.fillStyle = '#172b24';
+      ctx.fillRect(0, 0, 380, 260);
+      ctx.fillStyle = '#e4a04b';
+      ctx.fillRect(box.x, box.y, box.s, box.s);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(box.x, box.y, box.s, box.s);
+    }
+
+    function spawn() {
+      box = { x: randInt(10, 340), y: randInt(10, 220), s: 28 };
+      drawTarget();
+    }
+
+    function endMiniGame() {
+      if (!active) return;
+      active = false;
+      clearInterval(timerId);
+      ctx.fillStyle = '#172b24';
+      ctx.fillRect(0, 0, 380, 260);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px Courier New, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Oyun bitti! Puan: ${score}`, 190, 130);
+      scoreLbl.textContent = `Oyun bitti! Toplam puan: ${score}`;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!active) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const x = (e.clientX - rect.left) * scaleX;
+      const y = (e.clientY - rect.top) * scaleY;
+      // Mobilde rahat vuruş için küçük bir dokunuş payı (+6px)
+      if (x >= box.x - 6 && x <= box.x + box.s + 6 && y >= box.y - 6 && y <= box.y + box.s + 6) {
+        score += 1;
+        scoreLbl.textContent = `Puan: ${score} — ${timeLeft} saniye`;
+        spawn();
+      }
+    });
+
+    const timerId = setInterval(() => {
+      timeLeft -= 1;
+      if (timeLeft <= 0) endMiniGame();
+      else scoreLbl.textContent = `Puan: ${score} — ${timeLeft} saniye`;
+    }, 1000);
+
+    spawn();
+    openModal({
+      title: 'Retro mini oyun — Hedef vur',
+      className: 'narrow',
+      body,
+      onClose: () => {
+        active = false;
+        clearInterval(timerId);
+      },
+    });
+  }
+
+  // 9. Gün Sonu Gelir-Gider Raporu
+  function openReport(endOfDay = false) {
+    if (state.reportOpen) return;
+    const entries = [...state.history];
+    if (!endOfDay) {
+      const currentDay = Math.floor(state.clock / 60) + 1;
+      entries.push(buildSummary(currentDay, state.daily, 'Devam Ediyor', state.money));
+    }
+    if (!entries.length) return;
+
+    state.paused = true;
+    state.reportOpen = true;
+    let idx = entries.length - 1;
+
+    const headerTitle = el('h3');
+    const statusLbl = el('div', { style: 'font-size:12px; font-weight:700;' });
+
+    const incVals = {};
+    const expVals = {};
+
+    const incBox = el('div', { className: 'report-box inc' }, [el('h4', { text: 'Gelirler' })]);
+    for (const [k, label] of [
+      ['oturum', 'Oturum ücretleri'],
+      ['kantin', 'Kantin satışları'],
+      ['gelir', 'Toplam Gelir'],
+    ]) {
+      const val = el('span', { className: 'rep-val' });
+      incVals[k] = val;
+      incBox.appendChild(el('div', { className: 'rep-row' + (k === 'gelir' ? ' total' : '') }, [
+        el('span', { text: label }), val,
+      ]));
+    }
+
+    const expBox = el('div', { className: 'report-box exp' }, [el('h4', { text: 'Giderler' })]);
+    for (const [k, label] of [
+      ['oyun_cd', 'Oyun CD alımları'],
+      ['donanim', 'Donanım / Yükseltme'],
+      ['kantin_alis', 'Kantin toptan alış'],
+      ['tamir', 'Tamirci ücretleri'],
+      ['kira', 'Kira ve elektrik'],
+      ['gider', 'Toplam Gider'],
+    ]) {
+      const val = el('span', { className: 'rep-val' });
+      expVals[k] = val;
+      expBox.appendChild(el('div', { className: 'rep-row' + (k === 'gider' ? ' total' : '') }, [
+        el('span', { text: label }), val,
+      ]));
+    }
+
+    const incBar = el('div', { className: 'bar-fill-inc' });
+    const expBar = el('div', { className: 'bar-fill-exp' });
+    const incBarTxt = el('span', { style: 'text-align:right; color:#e6ffe6;' });
+    const expBarTxt = el('span', { style: 'text-align:right; color:#ffe6e6;' });
+
+    const chart = el('div', { className: 'rep-chart' }, [
+      el('div', { className: 'bar-row' }, [
+        el('span', { style: 'color:#7ef08a; font-weight:700;', text: 'GELİR' }),
+        el('div', { className: 'bar-track' }, [incBar]),
+        incBarTxt,
+      ]),
+      el('div', { className: 'bar-row' }, [
+        el('span', { style: 'color:#ff8b8b; font-weight:700;', text: 'GİDER' }),
+        el('div', { className: 'bar-track' }, [expBar]),
+        expBarTxt,
+      ]),
+    ]);
+
+    const netLbl = el('div', { className: 'rep-net' });
+    const cashLbl = el('div', { className: 'rep-meta' });
+    const statLbl = el('div', { className: 'rep-meta', style: 'color:#b8c4d4;' });
+
+    const prevBtn = el('button', { className: 'btn', text: '◀ Önceki', onClick: () => { if (idx > 0) { idx -= 1; renderPage(); } } });
+    const nextBtn = el('button', { className: 'btn', text: 'Sonraki ▶', onClick: () => { if (idx < entries.length - 1) { idx += 1; renderPage(); } } });
+    const pageLbl = el('span', { style: 'min-width:95px; text-align:center;' });
+
+    const actions = el('div', { className: 'modal-actions' });
+
+    const body = el('div', {}, [
+      el('div', { className: 'report-header' }, [headerTitle, statusLbl]),
+      el('div', { className: 'cols-2' }, [incBox, expBox]),
+      chart,
+      el('div', { className: 'rep-summary' }, [netLbl, cashLbl, statLbl]),
+      el('div', { className: 'rep-nav' }, [prevBtn, pageLbl, nextBtn]),
+      actions,
+    ]);
+
+    function renderPage() {
+      const rec = entries[idx];
+      headerTitle.textContent = `THRAPHY • ${rec.gun}. GÜN RAPORU`;
+      statusLbl.textContent = `Durum: ${rec.durum}`;
+      statusLbl.style.color = rec.durum === 'İFLAS!' ? '#ff6b6b' : (rec.durum === 'Tamamlandı' ? '#7ef08a' : '#ffd859');
+      for (const [k, node] of Object.entries(incVals)) node.textContent = `${rec[k]} TL`;
+      for (const [k, node] of Object.entries(expVals)) node.textContent = `${rec[k]} TL`;
+
+      const top = Math.max(rec.gelir, rec.gider, 1);
+      incBar.style.width = `${Math.round((rec.gelir / top) * 100)}%`;
+      expBar.style.width = `${Math.round((rec.gider / top) * 100)}%`;
+      incBarTxt.textContent = `${rec.gelir} TL`;
+      expBarTxt.textContent = `${rec.gider} TL`;
+
+      const sign = rec.net >= 0 ? '+' : '';
+      netLbl.textContent = `Net Kâr / Zarar: ${sign}${rec.net} TL`;
+      netLbl.style.color = rec.net >= 0 ? '#7ef08a' : '#ff6b6b';
+      cashLbl.textContent = `Kasa: ${rec.baslangic} TL → ${rec.bitis} TL  (Toplam Gelir: ${state.income} | Toplam Gider: ${state.expense})`;
+      statLbl.textContent = `Ayrılan müşteri: ${rec.musteri} kişi • Kantin satışı: ${rec.urun} ürün`;
+      pageLbl.textContent = `Kayıt ${idx + 1} / ${entries.length}`;
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === entries.length - 1;
+    }
+
+    const m = openModal({
+      title: endOfDay ? 'Thraphy — Gün Sonu Gelir-Gider Raporu' : 'Thraphy — Gelir-Gider Raporu',
+      className: 'dark',
+      body,
+      allowClose: !endOfDay,
+      onClose: () => {
+        state.reportOpen = false;
+        state.paused = false;
+      },
+    });
+
+    if (endOfDay) {
+      actions.appendChild(el('button', {
+        className: 'btn btn-save',
+        text: 'Oyunu kaydet (JSON)',
+        onClick: () => saveGame(),
+      }));
+      if (state.over) {
+        actions.appendChild(el('button', {
+          className: 'btn btn-danger',
+          text: 'Yeniden başlat',
+          onClick: () => resetGame(),
+        }));
+        actions.appendChild(el('button', {
+          className: 'btn',
+          text: 'Kapat',
+          onClick: () => m.close(),
+        }));
+      } else {
+        const nextDay = Math.floor(state.clock / 60) + 1;
+        actions.appendChild(el('button', {
+          className: 'btn btn-gold',
+          text: `${nextDay}. Güne Başla`,
+          onClick: () => m.close(),
+        }));
+      }
+    } else {
+      actions.appendChild(el('button', {
+        className: 'btn',
+        text: 'Kapat',
+        onClick: () => m.close(),
+      }));
+    }
+
+    renderPage();
+  }
+
+  // 10. JSON Kaydetme ve Yükleme (Python sürümüyle tam uyumlu)
+  function sanitizeDaily(raw, fallbackMoney) {
+    const base = newDaily(fallbackMoney);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+    for (const k of Object.keys(base)) {
+      const n = Number.parseInt(raw[k], 10);
+      if (Number.isFinite(n)) base[k] = n;
+    }
+    return base;
+  }
+
+  function sanitizeHistory(rawHistory) {
+    const cleaned = [];
+    if (!Array.isArray(rawHistory)) return cleaned;
+    for (const item of rawHistory) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const d = sanitizeDaily(item, 0);
+      const gun = Number.parseInt(item.gun != null ? item.gun : cleaned.length + 1, 10);
+      const bitis = Number.parseInt(item.bitis != null ? item.bitis : d.baslangic, 10);
+      if (!Number.isFinite(gun) || !Number.isFinite(bitis)) continue;
+      const durum = String(item.durum || 'Tamamlandı');
+      cleaned.push(buildSummary(gun, d, durum, bitis));
+    }
+    return cleaned;
+  }
+
+  function saveGame() {
+    const seatMap = new Map();
+    state.seats.forEach((s, i) => {
+      if (s.user) seatMap.set(s.user, i);
+    });
+
+    const data = {
+      version: 1,
+      money: state.money,
+      income: state.income,
+      expense: state.expense,
+      clock: state.clock,
+      over: state.over,
+      games: [...state.games].sort(),
+      stock: { ...state.stock },
+      daily: { ...state.daily },
+      history: [...state.history],
+      seats: state.seats.map((s) => ({
+        kind: s.kind,
+        broken: Boolean(s.broken),
+        level: Number(s.level),
+        user: s.user ? { ...s.user } : null,
+      })),
+      questions: state.questions
+        .filter(([p]) => seatMap.has(p))
+        .map(([p, q]) => [seatMap.get(p), q]),
+      orders: state.orders
+        .filter(([p]) => seatMap.has(p))
+        .map(([p, it]) => [seatMap.get(p), it]),
+    };
+
+    try {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'thraphy_kayit.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setLog('Oyun kaydedildi: thraphy_kayit.json');
+      showNotice('Kaydetme Başarılı', 'Oyun thraphy_kayit.json dosyası olarak indirildi.');
+    } catch (err) {
+      showNotice('Kaydetme Hatası', `Dosya kaydedilemedi: ${err.message}`);
+    }
+  }
+
+  function loadGameFromFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+          throw new Error('Kayıt dosyası biçimi geçersiz.');
+        }
+        for (const req of ['money', 'clock', 'seats', 'games', 'stock']) {
+          if (!(req in data)) throw new Error(`Eksik kayıt alanı: ${req}`);
+        }
+
+        const newMoney = Number.parseInt(data.money, 10);
+        if (!Number.isFinite(newMoney)) throw new Error('Geçersiz para değeri.');
+        const newIncome = Number.parseInt(data.income != null ? data.income : 0, 10) || 0;
+        const newExpense = Number.parseInt(data.expense != null ? data.expense : 0, 10) || 0;
+        const newClock = Math.max(0, Number.parseInt(data.clock, 10) || 0);
+        const newOver = data.over != null ? Boolean(data.over) : newMoney < 0;
+
+        if (!Array.isArray(data.games)) throw new Error('Oyun listesi geçersiz.');
+        const newGames = new Set(
+          data.games.filter((g) => typeof g === 'string' && Object.prototype.hasOwnProperty.call(CATALOG, g))
+        );
+        if (!newGames.size) {
+          newGames.add('Counter-Strike 1.6');
+          newGames.add('PES 4');
+        }
+
+        if (!data.stock || typeof data.stock !== 'object' || Array.isArray(data.stock)) {
+          throw new Error('Stok verisi geçersiz.');
+        }
+        const newStock = {};
+        for (const k of Object.keys(MENU)) {
+          const v = Number.parseInt(data.stock[k] != null ? data.stock[k] : 5, 10);
+          newStock[k] = Math.max(0, Number.isFinite(v) ? v : 5);
+        }
+
+        if (!Array.isArray(data.seats) || !data.seats.length) {
+          throw new Error('Masa verisi geçersiz.');
+        }
+        const newSeats = data.seats.slice(0, 12).map((rs) => {
+          if (!rs || typeof rs !== 'object' || (rs.kind !== 'PC' && rs.kind !== 'PS2')) {
+            throw new Error('Geçersiz masa tanımı.');
+          }
+          const lvl = Math.max(1, Math.min(3, Number.parseInt(rs.level != null ? rs.level : 1, 10) || 1));
+          const broken = Boolean(rs.broken);
+          let userObj = null;
+          if (rs.user && typeof rs.user === 'object' && !Array.isArray(rs.user) && !broken) {
+            let gameName = String(rs.user.game || '');
+            if (!Object.prototype.hasOwnProperty.call(CATALOG, gameName)) {
+              const fb = [...newGames].filter((g) => CATALOG[g][0] === rs.kind);
+              gameName = fb.length ? fb[0] : '';
+            }
+            if (gameName) {
+              userObj = {
+                name: String(rs.user.name || 'Müşteri'),
+                color: safeHex(String(rs.user.color || '#426da0')),
+                mood: Math.max(0, Math.min(100, Number.parseInt(rs.user.mood != null ? rs.user.mood : 75, 10) || 0)),
+                time: Math.max(1, Number.parseInt(rs.user.time != null ? rs.user.time : 10, 10) || 1),
+                game: gameName,
+                speech: String(rs.user.speech || ''),
+              };
+            }
+          }
+          return { kind: rs.kind, user: userObj, broken, level: lvl };
+        });
+
+        const newPeople = newSeats.map((s) => s.user).filter(Boolean);
+        const newQuestions = [];
+        if (Array.isArray(data.questions)) {
+          for (const entry of data.questions) {
+            if (Array.isArray(entry) && entry.length === 2) {
+              const [sIdx, qText] = entry;
+              if (Number.isInteger(sIdx) && sIdx >= 0 && sIdx < newSeats.length) {
+                const u = newSeats[sIdx].user;
+                if (u && VALID_QUESTIONS.includes(qText)) newQuestions.push([u, qText]);
+              }
+            }
+          }
+        }
+
+        const newOrders = [];
+        if (Array.isArray(data.orders)) {
+          for (const entry of data.orders) {
+            if (Array.isArray(entry) && entry.length === 2) {
+              const [sIdx, itemName] = entry;
+              if (Number.isInteger(sIdx) && sIdx >= 0 && sIdx < newSeats.length) {
+                const u = newSeats[sIdx].user;
+                if (u && Object.prototype.hasOwnProperty.call(MENU, itemName)) newOrders.push([u, itemName]);
+              }
+            }
+          }
+        }
+
+        const newDailyState = sanitizeDaily(data.daily, newMoney);
+        const newHistory = sanitizeHistory(data.history);
+
+        closeAllModals();
+        state.money = newMoney;
+        state.income = newIncome;
+        state.expense = newExpense;
+        state.clock = newClock;
+        state.over = newOver;
+        state.games = newGames;
+        state.stock = newStock;
+        state.seats = newSeats;
+        state.people = newPeople;
+        state.questions = newQuestions;
+        state.orders = newOrders;
+        state.daily = newDailyState;
+        state.history = newHistory;
+        state.paused = false;
+        render();
+
+        const dayNo = Math.floor(state.clock / 60) + 1;
+        if (state.over) {
+          setLog(`Kayıt yüklendi (Gün ${dayNo} — İFLAS). Yeniden başlat düğmesine basabilirsin.`);
+        } else {
+          setLog(`Oyun yüklendi! Gün ${dayNo}, Kasa: ${state.money} TL`);
+        }
+        showNotice('Yükleme Başarılı', `Kayıt yüklendi (Gün ${dayNo}, Kasa: ${state.money} TL).`);
+      } catch (err) {
+        showNotice('Yükleme Hatası', `Kayıt dosyası yüklenemedi: ${err.message}`);
+      }
+    };
+    reader.onerror = () => {
+      showNotice('Yükleme Hatası', 'Seçilen dosya okunamadı.');
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  // Olay bağlamaları
+  document.getElementById('btnShop').addEventListener('click', openShop);
+  document.getElementById('btnHardware').addEventListener('click', openHardware);
+  document.getElementById('btnAnswer').addEventListener('click', () => openAnswer());
+  document.getElementById('btnServe').addEventListener('click', () => openServe());
+  document.getElementById('btnCanteen').addEventListener('click', openCanteenShop);
+  document.getElementById('btnRepair').addEventListener('click', () => openRepair());
+  document.getElementById('btnPlay').addEventListener('click', () => openMiniGame());
+  document.getElementById('btnRestart').addEventListener('click', () => {
+    showConfirm('Thraphy', 'Yeni oyun başlatılsın mı?', resetGame);
+  });
+  document.getElementById('btnReport').addEventListener('click', () => openReport(false));
+  document.getElementById('btnSave').addEventListener('click', saveGame);
+  document.getElementById('btnLoad').addEventListener('click', () => {
+    els.fileInput.value = '';
+    els.fileInput.click();
+  });
+  els.fileInput.addEventListener('change', () => {
+    const file = els.fileInput.files && els.fileInput.files[0];
+    if (file) loadGameFromFile(file);
+  });
+
+  // Oyunu başlat
+  resetGame();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
