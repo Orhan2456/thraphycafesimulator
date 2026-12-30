@@ -2,7 +2,15 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#20232b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Thraphy Cafe">
+<meta name="application-name" content="Thraphy Cafe">
+<meta name="description" content="2004 temalı retro internet kafe yönetim oyunu — PC, PS2, kantin, tamir, başarımlar, trend grafiği, 8-bit ses/müzik ve PWA.">
+<link rel="icon" id="faviconLink" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2320232b'/%3E%3Crect x='4' y='4' width='56' height='56' rx='7' fill='%23222e3b' stroke='%23e7c57c' stroke-width='3'/%3E%3Crect x='12' y='11' width='40' height='28' fill='%23c6c3ac' stroke='%23444' stroke-width='2'/%3E%3Crect x='16' y='15' width='32' height='20' fill='%2323485c'/%3E%3Crect x='19' y='19' width='6' height='5' fill='%238cba65'/%3E%3Crect x='29' y='24' width='6' height='5' fill='%23e2bd62'/%3E%3Crect x='39' y='19' width='6' height='5' fill='%2391b9d2'/%3E%3Crect x='26' y='39' width='12' height='4' fill='%23aaa895'/%3E%3Crect x='9' y='43' width='46' height='6' fill='%23785039'/%3E%3Ctext x='32' y='57' text-anchor='middle' fill='%23f6da8b' font-family='Courier New,monospace' font-size='9' font-weight='bold'%3E2004%3C/text%3E%3C/svg%3E">
 <title>Thraphy — Internet Cafe 2004</title>
 <style>
   :root {
@@ -30,6 +38,13 @@
     color: #fff;
     font-family: var(--sans);
     overflow-x: hidden;
+  }
+
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
 
   .app {
@@ -139,6 +154,7 @@
     color: inherit;
     font: inherit;
     touch-action: manipulation;
+    user-select: none;
   }
 
   .seat-card:hover {
@@ -177,13 +193,8 @@
     overflow-wrap: anywhere;
   }
 
-  .speech-bubble.drink {
-    background: #dff6ff;
-  }
-
-  .speech-bubble.food {
-    background: #ffeccb;
-  }
+  .speech-bubble.drink { background: #dff6ff; }
+  .speech-bubble.food { background: #ffeccb; }
 
   .speech-bubble::after {
     content: '';
@@ -271,8 +282,23 @@
     font-size: clamp(11px, 1.8vw, 13px);
     display: flex;
     flex-wrap: wrap;
+    justify-content: space-between;
     gap: 6px 12px;
     align-items: center;
+  }
+
+  .autosave-chip {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(34, 46, 59, 0.14);
+    color: #2b241d;
+    white-space: nowrap;
+  }
+
+  .autosave-chip.off {
+    color: #6b2424;
+    background: rgba(179, 32, 32, 0.12);
   }
 
   /* Düğme Çubukları */
@@ -287,6 +313,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
     gap: 6px;
   }
 
@@ -302,27 +329,55 @@
     font-weight: 600;
     cursor: pointer;
     touch-action: manipulation;
+    user-select: none;
     transition: filter 0.1s ease;
   }
 
-  .btn:hover:not(:disabled) {
-    filter: brightness(1.06);
-  }
-
-  .btn:active:not(:disabled) {
-    border-style: inset;
-  }
-
-  .btn:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
+  .btn:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn:active:not(:disabled) { border-style: inset; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
   .btn-report { background: #d4e4f7; border-color: #eaf2fc; font-weight: 700; }
+  .btn-badges { background: #fae4ae; border-color: #fff3cf; color: #302206; font-weight: 700; }
   .btn-save { background: #d6f0d6; border-color: #ecfaec; font-weight: 700; }
   .btn-load { background: #f3e5c3; border-color: #faf3e2; font-weight: 700; }
   .btn-danger { background: #f7c5c5; border-color: #fde3e3; font-weight: 700; }
   .btn-gold { background: var(--gold); border-color: #fff0be; font-weight: 700; }
+  .btn-toggle-on { background: #cfe8d5; border-color: #e6f5ea; font-weight: 700; }
+  .btn-toggle-off { background: #d4d4d8; border-color: #ececef; color: #4f525a; font-weight: 700; }
+  .btn-music-on { background: #e1d5f8; border-color: #f1ebfc; color: #2b1d47; font-weight: 700; }
+  .btn-install { background: #dbeafe; border-color: #eff6ff; color: #17345f; font-weight: 700; }
+  .btn-install.ready {
+    background: var(--gold);
+    border-color: #fff2c2;
+    color: #261d08;
+    animation: pulseInstall 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulseInstall {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.1); }
+  }
+
+  .vol-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #181b22;
+    border: 1px solid #303645;
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #d6dde6;
+  }
+
+  .vol-box input[type="range"] {
+    width: 88px;
+    accent-color: #e7c57c;
+    cursor: pointer;
+    margin: 0;
+  }
 
   .badge {
     display: inline-block;
@@ -337,6 +392,7 @@
 
   .badge.blue { background: #1d5d8c; }
   .badge.amber { background: #b86b00; }
+  .badge.green { background: #1f6b24; }
 
   /* Olay Günlüğü */
   .log-box {
@@ -352,6 +408,62 @@
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  /* Rozet Bildirim Şeridi (Toast) */
+  .toast-root {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1200;
+    width: min(92vw, 390px);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .badge-toast {
+    width: 100%;
+    background: #1d2330;
+    color: #fff;
+    border: 2px solid #e7c57c;
+    border-radius: 6px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    pointer-events: auto;
+    cursor: pointer;
+    animation: toastDrop 0.25s ease-out;
+  }
+
+  @keyframes toastDrop {
+    from { opacity: 0; transform: translateY(-16px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .toast-kicker {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  .toast-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin: 1px 0;
+  }
+
+  .toast-desc {
+    font-size: 11.5px;
+    color: #c8d2e0;
   }
 
   /* Modal Pencereleri */
@@ -394,7 +506,7 @@
     background: var(--bg);
     color: #fff;
     border-color: #e7c57c;
-    max-width: 560px;
+    max-width: 680px;
   }
 
   .modal-titlebar {
@@ -524,6 +636,201 @@
     margin: 0 0 10px;
   }
 
+  .pwa-steps {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .pwa-note {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: #fff8df;
+    border: 1px solid #d7c07b;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #3d3012;
+  }
+
+  /* Başarımlar (Rozetler) Modalı */
+  .badges-summary {
+    background: var(--panel);
+    border: 1px solid #3f4756;
+    border-radius: 5px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .badges-summary-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--gold);
+  }
+
+  .overall-track {
+    height: 12px;
+    background: #181b22;
+    border: 1px solid #3c4454;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .overall-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #d89b2d, #f6da8b);
+    transition: width 0.25s ease;
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+
+  .filter-pill {
+    appearance: none;
+    background: #1c2028;
+    color: #c6d0de;
+    border: 1px solid #3f4756;
+    border-radius: 4px;
+    padding: 5px 9px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .filter-pill.active {
+    background: #334054;
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .badges-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .badge-card {
+    background: #272d38;
+    border: 1px solid #6b5b34;
+    border-radius: 5px;
+    padding: 9px 10px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .badge-card.unlocked {
+    border-color: #e7c57c;
+    box-shadow: inset 0 0 0 1px rgba(246, 218, 139, 0.22);
+  }
+
+  .badge-card.locked {
+    background: #1b1f27;
+    border-color: #323845;
+    opacity: 0.85;
+  }
+
+  .badge-medal {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background: #181b22;
+    border: 2px solid #495264;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .badge-card.unlocked .badge-medal {
+    border-color: #e7c57c;
+    background: #202938;
+  }
+
+  .badge-medal svg {
+    width: 26px;
+    height: 26px;
+    shape-rendering: crispEdges;
+  }
+
+  .badge-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .badge-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .badge-title {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--gold);
+  }
+
+  .badge-card.locked .badge-title {
+    color: #b4becc;
+  }
+
+  .badge-cat {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #333b4a;
+    color: #d6dde6;
+    white-space: nowrap;
+  }
+
+  .badge-desc {
+    font-size: 11.5px;
+    color: #cfd7e3;
+    margin: 3px 0 5px;
+    line-height: 1.3;
+  }
+
+  .badge-meta {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: #7ef08a;
+  }
+
+  .badge-progress {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: #aeb8c7;
+  }
+
+  .badge-progress-track {
+    flex: 1 1 auto;
+    height: 6px;
+    background: #12151b;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .badge-progress-fill {
+    height: 100%;
+    background: #5c9ce6;
+  }
+
   /* Rapor Modal */
   .report-header {
     text-align: center;
@@ -603,6 +910,81 @@
   .bar-fill-inc { height: 100%; background: #4caf50; }
   .bar-fill-exp { height: 100%; background: #e05252; }
 
+  /* Trend Çizgi Grafiği */
+  .trend-section {
+    margin-top: 10px;
+    background: #181b22;
+    border: 1px solid #3c4352;
+    border-radius: 5px;
+    padding: 10px 12px;
+  }
+
+  .trend-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 10px;
+    margin-bottom: 8px;
+  }
+
+  .trend-title {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .trend-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .trend-tab {
+    appearance: none;
+    background: #232936;
+    color: #c6d0de;
+    border: 1px solid #3c4557;
+    border-radius: 3px;
+    padding: 4px 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .trend-tab.active {
+    background: #334054;
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .trend-canvas-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .trend-canvas {
+    width: 100%;
+    height: 190px;
+    display: block;
+    background: #131720;
+    border: 1px solid #2b3242;
+    border-radius: 4px;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  .trend-readout {
+    margin-top: 6px;
+    min-height: 18px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #d6dde6;
+    text-align: center;
+  }
+
   .rep-summary {
     margin-top: 10px;
     background: var(--panel);
@@ -664,13 +1046,28 @@
     }
     .btn-row.row2 .btn {
       flex: 1 1 calc(33.33% - 6px);
-      font-size: 11.5px;
+      font-size: 11px;
       padding: 9px 4px;
     }
-    .cols-2 {
+    .btn-row.row3 .btn {
+      flex: 1 1 calc(50% - 6px);
+      font-size: 11.5px;
+      padding: 9px 6px;
+    }
+    .vol-box {
+      width: 100%;
+      justify-content: center;
+      order: 3;
+    }
+    .vol-box input[type="range"] {
+      flex: 1 1 auto;
+      max-width: 180px;
+    }
+    .cols-2, .badges-grid {
       grid-template-columns: 1fr;
     }
     .modal-body { padding: 10px; }
+    .trend-canvas { height: 170px; }
   }
 </style>
 </head>
@@ -685,7 +1082,10 @@
     </div>
     <div class="cafe-floor">
       <div id="seatsGrid" class="seats-grid"></div>
-      <div id="floorFooter" class="floor-footer"></div>
+      <div id="floorFooter" class="floor-footer">
+        <span id="footerInfo"></span>
+        <span id="autoSaveChip" class="autosave-chip"></span>
+      </div>
     </div>
   </div>
 
@@ -702,8 +1102,20 @@
     </div>
     <div class="btn-row row2">
       <button class="btn btn-report" id="btnReport">Gün sonu raporu</button>
+      <button class="btn btn-badges" id="btnBadges">Başarımlar (0/16)</button>
       <button class="btn btn-save" id="btnSave">Oyunu kaydet (JSON)</button>
       <button class="btn btn-load" id="btnLoad">Kayıttan yükle</button>
+      <button class="btn btn-toggle-on" id="btnToggleSound">Ses: Açık</button>
+      <button class="btn btn-toggle-on" id="btnToggleAutoSave">Oto-kayıt: Açık</button>
+    </div>
+    <div class="btn-row row3">
+      <button class="btn btn-toggle-off" id="btnToggleMusic">Müzik: Kapalı</button>
+      <label class="vol-box" for="musicVol">
+        <span>Müzik sesi</span>
+        <input type="range" id="musicVol" min="0" max="100" step="5" value="45">
+        <span id="musicVolLbl">45%</span>
+      </label>
+      <button class="btn btn-install" id="btnInstall">Ana ekrana ekle</button>
     </div>
   </div>
 
@@ -711,11 +1123,15 @@
 </div>
 
 <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+<div id="toastRoot" class="toast-root" aria-live="polite"></div>
 <div id="modalRoot" class="modal-root"></div>
 
 <script>
 (() => {
   'use strict';
+
+  const AUTO_SAVE_KEY = 'thraphy_cafe_2004_autosave_v1';
+  const PREFS_KEY = 'thraphy_cafe_2004_prefs_v1';
 
   const CATALOG = {
     // Mevcut oyunlar
@@ -790,15 +1206,428 @@
   const els = {
     statusBar: document.getElementById('statusBar'),
     seatsGrid: document.getElementById('seatsGrid'),
-    floorFooter: document.getElementById('floorFooter'),
+    footerInfo: document.getElementById('footerInfo'),
+    autoSaveChip: document.getElementById('autoSaveChip'),
     logBox: document.getElementById('logBox'),
+    toastRoot: document.getElementById('toastRoot'),
     modalRoot: document.getElementById('modalRoot'),
     fileInput: document.getElementById('fileInput'),
     btnAnswer: document.getElementById('btnAnswer'),
     btnServe: document.getElementById('btnServe'),
     btnCanteen: document.getElementById('btnCanteen'),
     btnRepair: document.getElementById('btnRepair'),
+    btnBadges: document.getElementById('btnBadges'),
+    btnToggleSound: document.getElementById('btnToggleSound'),
+    btnToggleAutoSave: document.getElementById('btnToggleAutoSave'),
+    btnToggleMusic: document.getElementById('btnToggleMusic'),
+    musicVol: document.getElementById('musicVol'),
+    musicVolLbl: document.getElementById('musicVolLbl'),
+    btnInstall: document.getElementById('btnInstall'),
   };
+
+  // Ortak Web Audio API bağlamı + 8-bit ses efektleri + chiptune müzik motoru
+  const AudioHub = (() => {
+    let ctx = null;
+    let unlocked = false;
+    let noiseBuffer = null;
+
+    function ensureCtx() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!ctx) {
+        try {
+          ctx = new AudioCtx();
+        } catch {
+          return null;
+        }
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function getNoiseBuffer(ac) {
+      if (noiseBuffer) return noiseBuffer;
+      const len = Math.floor(ac.sampleRate * 0.08);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      noiseBuffer = buf;
+      return buf;
+    }
+
+    function unlock() {
+      unlocked = true;
+      ensureCtx();
+    }
+
+    return {
+      isUnlocked: () => unlocked,
+      ensureCtx,
+      getNoiseBuffer,
+      unlock,
+    };
+  })();
+
+  const SoundFX = (() => {
+    let enabled = true;
+
+    function tone(ac, freq, startOffset, duration, type = 'square', vol = 0.055, slideTo = null) {
+      const now = ac.currentTime + startOffset;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo != null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    const PATTERNS = {
+      click(ac) { tone(ac, 520, 0, 0.05, 'square', 0.04, 620); },
+      arrive(ac) {
+        tone(ac, 523.25, 0, 0.07, 'square', 0.045);
+        tone(ac, 659.25, 0.075, 0.09, 'square', 0.045);
+      },
+      pay(ac) {
+        tone(ac, 987.77, 0, 0.06, 'square', 0.05);
+        tone(ac, 1318.51, 0.06, 0.16, 'square', 0.05);
+      },
+      buy(ac) {
+        tone(ac, 440, 0, 0.06, 'square', 0.05);
+        tone(ac, 587.33, 0.06, 0.06, 'square', 0.05);
+        tone(ac, 880, 0.12, 0.11, 'triangle', 0.06);
+      },
+      order(ac) {
+        tone(ac, 698.46, 0, 0.06, 'triangle', 0.06);
+        tone(ac, 880, 0.07, 0.08, 'triangle', 0.06);
+      },
+      question(ac) {
+        tone(ac, 440, 0, 0.07, 'square', 0.045, 520);
+        tone(ac, 659.25, 0.09, 0.1, 'square', 0.045, 740);
+      },
+      serve(ac) {
+        tone(ac, 523.25, 0, 0.06, 'square', 0.05);
+        tone(ac, 659.25, 0.06, 0.06, 'square', 0.05);
+        tone(ac, 783.99, 0.12, 0.06, 'square', 0.05);
+        tone(ac, 1046.5, 0.18, 0.14, 'square', 0.05);
+      },
+      replyGood(ac) {
+        tone(ac, 587.33, 0, 0.07, 'triangle', 0.06);
+        tone(ac, 880, 0.08, 0.11, 'triangle', 0.06);
+      },
+      replyBad(ac) {
+        tone(ac, 311.13, 0, 0.1, 'sawtooth', 0.04, 240);
+        tone(ac, 233.08, 0.11, 0.14, 'sawtooth', 0.04, 180);
+      },
+      broken(ac) {
+        tone(ac, 480, 0, 0.1, 'sawtooth', 0.055, 220);
+        tone(ac, 260, 0.12, 0.14, 'square', 0.055, 110);
+      },
+      repairTap(ac) {
+        tone(ac, 360, 0, 0.05, 'square', 0.05, 500);
+      },
+      repairDone(ac) {
+        tone(ac, 440, 0, 0.06, 'square', 0.05);
+        tone(ac, 554.37, 0.06, 0.06, 'square', 0.05);
+        tone(ac, 659.25, 0.12, 0.06, 'square', 0.05);
+        tone(ac, 880, 0.18, 0.16, 'triangle', 0.065);
+      },
+      dayEnd(ac) {
+        tone(ac, 523.25, 0, 0.09, 'square', 0.05);
+        tone(ac, 659.25, 0.09, 0.09, 'square', 0.05);
+        tone(ac, 783.99, 0.18, 0.09, 'square', 0.05);
+        tone(ac, 1046.5, 0.27, 0.24, 'triangle', 0.065);
+      },
+      badge(ac) {
+        tone(ac, 523.25, 0, 0.07, 'square', 0.045);
+        tone(ac, 659.25, 0.07, 0.07, 'square', 0.045);
+        tone(ac, 783.99, 0.14, 0.07, 'square', 0.048);
+        tone(ac, 1046.5, 0.21, 0.22, 'triangle', 0.07);
+        tone(ac, 1318.51, 0.28, 0.22, 'triangle', 0.055);
+      },
+      bankrupt(ac) {
+        tone(ac, 392, 0, 0.14, 'sawtooth', 0.05, 349);
+        tone(ac, 349, 0.16, 0.14, 'sawtooth', 0.05, 311);
+        tone(ac, 293.66, 0.32, 0.14, 'sawtooth', 0.05, 261);
+        tone(ac, 220, 0.48, 0.32, 'square', 0.05, 130);
+      },
+      hit(ac) {
+        tone(ac, 760, 0, 0.05, 'square', 0.05, 1280);
+      },
+      miniEnd(ac) {
+        tone(ac, 659.25, 0, 0.08, 'square', 0.05);
+        tone(ac, 523.25, 0.09, 0.08, 'square', 0.05);
+        tone(ac, 783.99, 0.18, 0.16, 'triangle', 0.06);
+      },
+      save(ac) {
+        tone(ac, 659.25, 0, 0.06, 'triangle', 0.055);
+        tone(ac, 987.77, 0.07, 0.1, 'triangle', 0.055);
+      },
+      load(ac) {
+        tone(ac, 440, 0, 0.06, 'triangle', 0.055);
+        tone(ac, 554.37, 0.06, 0.06, 'triangle', 0.055);
+        tone(ac, 659.25, 0.12, 0.11, 'triangle', 0.055);
+      },
+      error(ac) {
+        tone(ac, 190, 0, 0.12, 'sawtooth', 0.045, 130);
+      },
+    };
+
+    return {
+      isEnabled: () => enabled,
+      setEnabled(val) {
+        enabled = Boolean(val);
+        if (enabled && AudioHub.isUnlocked()) AudioHub.ensureCtx();
+      },
+      play(name, fromGesture = false) {
+        if (!enabled) return;
+        const fn = PATTERNS[name];
+        if (!fn) return;
+        if (fromGesture) AudioHub.unlock();
+        if (!AudioHub.isUnlocked()) return;
+        const ac = AudioHub.ensureCtx();
+        if (!ac) return;
+        try {
+          fn(ac);
+        } catch {
+          // Ses hatasını sessizce yoksay
+        }
+      },
+    };
+  })();
+
+  // İsteğe bağlı 3 kanallı 8-bit chiptune arka plan müziği (124 BPM, 8 ölçü)
+  const ChiptuneMusic = (() => {
+    let enabled = false;
+    let volume = 45;
+    let timerId = null;
+    let step = 0;
+    let nextNoteTime = 0;
+    let busGain = null;
+    let leadFilter = null;
+    let activeAc = null;
+
+    const STEP_DUR = 60 / 124 / 2;
+    const LOOKAHEAD = 0.22;
+
+    const MELODY = [
+      76, 0, 79, 0, 76, 74, 72, 0,
+      74, 0, 79, 0, 74, 71, 67, 0,
+      72, 0, 76, 0, 74, 72, 69, 0,
+      69, 0, 72, 0, 77, 0, 76, 74,
+      76, 0, 79, 0, 81, 0, 79, 0,
+      79, 0, 76, 0, 71, 0, 76, 74,
+      72, 0, 69, 0, 72, 74, 76, 0,
+      74, 0, 79, 77, 76, 74, 71, 0,
+    ];
+
+    const ARPS = [
+      [60, 64, 67, 72],
+      [55, 59, 62, 67],
+      [57, 60, 64, 69],
+      [53, 57, 60, 65],
+      [60, 64, 67, 72],
+      [52, 55, 59, 64],
+      [53, 57, 60, 65],
+      [55, 59, 62, 65],
+    ];
+
+    const BASS = [
+      [36, 48, 43, 48],
+      [43, 55, 50, 55],
+      [45, 57, 52, 57],
+      [41, 53, 48, 53],
+      [36, 48, 43, 48],
+      [40, 52, 47, 52],
+      [41, 53, 48, 53],
+      [43, 55, 50, 53],
+    ];
+
+    const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+    function targetGain() {
+      return (volume / 100) * 0.28;
+    }
+
+    function ensureBus(ac) {
+      if (busGain && activeAc === ac) return;
+      activeAc = ac;
+      busGain = ac.createGain();
+      busGain.gain.value = targetGain();
+      leadFilter = ac.createBiquadFilter();
+      leadFilter.type = 'lowpass';
+      leadFilter.frequency.value = 2200;
+      leadFilter.Q.value = 0.7;
+      leadFilter.connect(busGain);
+      busGain.connect(ac.destination);
+    }
+
+    function playChipNote(ac, dest, midi, startTime, dur, type, peak) {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(midiToFreq(midi), startTime);
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(peak, startTime + 0.012);
+      g.gain.setValueAtTime(peak * 0.85, startTime + Math.max(0.02, dur * 0.65));
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(startTime);
+      osc.stop(startTime + dur + 0.02);
+    }
+
+    function playKick(ac, startTime) {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(135, startTime);
+      osc.frequency.exponentialRampToValueAtTime(42, startTime + 0.085);
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(0.26, startTime + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.11);
+      osc.connect(g);
+      g.connect(busGain);
+      osc.start(startTime);
+      osc.stop(startTime + 0.12);
+    }
+
+    function playHat(ac, startTime) {
+      const src = ac.createBufferSource();
+      src.buffer = AudioHub.getNoiseBuffer(ac);
+      const hp = ac.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 6200;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.075, startTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.032);
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(busGain);
+      src.start(startTime);
+      src.stop(startTime + 0.04);
+    }
+
+    function scheduleStep(sIdx, t) {
+      const bar = Math.floor(sIdx / 8);
+      const inBar = sIdx % 8;
+
+      const note = MELODY[sIdx];
+      if (note > 0) {
+        const sustain = MELODY[(sIdx + 1) % 64] === 0;
+        const dur = sustain ? STEP_DUR * 1.72 : STEP_DUR * 0.86;
+        playChipNote(activeAc, leadFilter, note, t, dur, 'square', 0.25);
+      }
+
+      const arpMidi = ARPS[bar][inBar % 4];
+      playChipNote(activeAc, leadFilter, arpMidi, t, STEP_DUR * 0.7, 'square', 0.095);
+
+      if (inBar % 2 === 0) {
+        const bassMidi = BASS[bar][inBar / 2];
+        playChipNote(activeAc, busGain, bassMidi, t, STEP_DUR * 1.35, 'triangle', 0.34);
+      }
+
+      if (inBar % 4 === 0) playKick(activeAc, t);
+      if (inBar % 2 === 1) playHat(activeAc, t);
+    }
+
+    function tickScheduler() {
+      if (!activeAc || !enabled || document.hidden || state.over) {
+        stop();
+        return;
+      }
+      if (nextNoteTime < activeAc.currentTime - 0.1) {
+        nextNoteTime = activeAc.currentTime + 0.05;
+      }
+      while (nextNoteTime < activeAc.currentTime + LOOKAHEAD) {
+        scheduleStep(step, nextNoteTime);
+        nextNoteTime += STEP_DUR;
+        step = (step + 1) % 64;
+      }
+    }
+
+    function start() {
+      if (!enabled || !AudioHub.isUnlocked() || document.hidden || state.over) return;
+      const ac = AudioHub.ensureCtx();
+      if (!ac) return;
+      ensureBus(ac);
+      busGain.gain.cancelScheduledValues(ac.currentTime);
+      busGain.gain.setTargetAtTime(targetGain(), ac.currentTime, 0.04);
+      if (timerId !== null) return;
+      nextNoteTime = ac.currentTime + 0.05;
+      timerId = setInterval(tickScheduler, 85);
+    }
+
+    function stop() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      if (busGain && activeAc) {
+        try {
+          busGain.gain.cancelScheduledValues(activeAc.currentTime);
+          busGain.gain.setTargetAtTime(0.0001, activeAc.currentTime, 0.03);
+        } catch {
+          // Sessizce yoksay
+        }
+      }
+    }
+
+    return {
+      isEnabled: () => enabled,
+      getVolume: () => volume,
+      setEnabled(val, fromGesture = false) {
+        enabled = Boolean(val);
+        if (fromGesture) AudioHub.unlock();
+        if (enabled) start();
+        else stop();
+      },
+      setVolume(val) {
+        volume = Math.max(0, Math.min(100, Number(val) || 0));
+        if (busGain && activeAc && enabled && !state.over) {
+          busGain.gain.setTargetAtTime(targetGain(), activeAc.currentTime, 0.025);
+        }
+      },
+      sync() {
+        if (enabled && AudioHub.isUnlocked() && !document.hidden && !state.over) start();
+        else stop();
+      },
+    };
+  })();
+
+  function handleFirstGesture() {
+    AudioHub.unlock();
+    ChiptuneMusic.sync();
+  }
+
+  document.addEventListener('pointerdown', handleFirstGesture, { once: true, passive: true });
+  document.addEventListener('keydown', handleFirstGesture, { once: true, passive: true });
+
+  function createDefaultStats(money = 750) {
+    return {
+      maxMoney: money,
+      customersServed: 0,
+      canteenSales: 0,
+      questionsAnsweredGood: 0,
+      diyRepairs: 0,
+      paidRepairs: 0,
+      miniGameBest: 0,
+      miniGamePlays: 0,
+      maxProfitStreak: 0,
+      wholesaleRefills: 0,
+    };
+  }
 
   const state = {
     money: 750,
@@ -807,6 +1636,9 @@
     clock: 0,
     over: false,
     paused: false,
+    autoSave: true,
+    storageError: false,
+    lastSavedAt: null,
     games: new Set(),
     stock: {},
     daily: null,
@@ -816,14 +1648,493 @@
     orders: [],
     seats: [],
     reportOpen: false,
+    stats: createDefaultStats(750),
+    unlockedBadges: new Map(),
+    unseenBadges: 0,
+    trendMode: 'net', // net | inout | cash
   };
 
+  // Başarım tanımları (16 rozet)
+  const BADGES = [
+    {
+      id: 'first_customer',
+      title: 'İlk Siftah',
+      desc: 'İlk müşterini memnuniyetle uğurla.',
+      cat: 'Kafe',
+      icon: 'door',
+      color: '#7ef08a',
+      check: (st) => st.stats.customersServed >= 1,
+      progress: (st) => [st.stats.customersServed, 1],
+    },
+    {
+      id: 'regular_10',
+      title: 'Mahalle Abisi',
+      desc: 'Toplam 10 müşteri ağırla.',
+      cat: 'Kafe',
+      icon: 'smile',
+      color: '#ffd859',
+      check: (st) => st.stats.customersServed >= 10,
+      progress: (st) => [st.stats.customersServed, 10],
+    },
+    {
+      id: 'crowd_50',
+      title: 'Efsane Kafe',
+      desc: 'Toplam 50 müşteri ağırla.',
+      cat: 'Kafe',
+      icon: 'crown',
+      color: '#f6da8b',
+      check: (st) => st.stats.customersServed >= 50,
+      progress: (st) => [st.stats.customersServed, 50],
+    },
+    {
+      id: 'day_3',
+      title: 'İlk Hafta Havası',
+      desc: '3 günü tamamlayarak ayakta kal.',
+      cat: 'Kafe',
+      icon: 'sun',
+      color: '#ffbe55',
+      check: (st) => st.history.length >= 3,
+      progress: (st) => [st.history.length, 3],
+    },
+    {
+      id: 'day_7',
+      title: 'Haftalık Usta',
+      desc: '7 günü tamamla.',
+      cat: 'Kafe',
+      icon: 'calendar',
+      color: '#67c9ff',
+      check: (st) => st.history.length >= 7,
+      progress: (st) => [st.history.length, 7],
+    },
+    {
+      id: 'sweet_talker',
+      title: 'Müşteri Dostu',
+      desc: '5 müşteri sorusuna olumlu cevap ver.',
+      cat: 'Kafe',
+      icon: 'chat',
+      color: '#91d7ff',
+      check: (st) => st.stats.questionsAnsweredGood >= 5,
+      progress: (st) => [st.stats.questionsAnsweredGood, 5],
+    },
+    {
+      id: 'sharpshooter',
+      title: 'Keskin Nişancı',
+      desc: 'Hedef vur mini oyununda tek elde 15 puan yap.',
+      cat: 'Kafe',
+      icon: 'target',
+      color: '#ff8b8b',
+      check: (st) => st.stats.miniGameBest >= 15,
+      progress: (st) => [st.stats.miniGameBest, 15],
+    },
+    {
+      id: 'cash_1000',
+      title: 'Binlik Kasa',
+      desc: 'Kasada aynı anda en az 1.000 TL gör.',
+      cat: 'Ekonomi',
+      icon: 'coin',
+      color: '#f6da8b',
+      check: (st) => st.stats.maxMoney >= 1000,
+      progress: (st) => [Math.max(0, st.stats.maxMoney), 1000],
+    },
+    {
+      id: 'cash_2500',
+      title: 'Büyük Patron',
+      desc: 'Kasada aynı anda en az 2.500 TL biriktir.',
+      cat: 'Ekonomi',
+      icon: 'bank',
+      color: '#7ef08a',
+      check: (st) => st.stats.maxMoney >= 2500,
+      progress: (st) => [Math.max(0, st.stats.maxMoney), 2500],
+    },
+    {
+      id: 'profit_streak_3',
+      title: 'Altın Seri',
+      desc: 'Üst üste 3 günü kârla (net pozitif) kapat.',
+      cat: 'Ekonomi',
+      icon: 'flame',
+      color: '#ff9d47',
+      check: (st) => st.stats.maxProfitStreak >= 3,
+      progress: (st) => [st.stats.maxProfitStreak, 3],
+    },
+    {
+      id: 'canteen_10',
+      title: 'Tostçu Amca',
+      desc: 'Kantin üzerinden toplam 10 ürün sat.',
+      cat: 'Kantin',
+      icon: 'toast',
+      color: '#f0b86e',
+      check: (st) => st.stats.canteenSales >= 10,
+      progress: (st) => [st.stats.canteenSales, 10],
+    },
+    {
+      id: 'canteen_30',
+      title: 'Kantin İmparatoru',
+      desc: 'Kantin üzerinden toplam 30 ürün sat.',
+      cat: 'Kantin',
+      icon: 'cup',
+      color: '#6ad9f7',
+      check: (st) => st.stats.canteenSales >= 30,
+      progress: (st) => [st.stats.canteenSales, 30],
+    },
+    {
+      id: 'cd_collector',
+      title: 'Arşivci',
+      desc: 'Kütüphanede en az 8 farklı oyun CD\'sine sahip ol.',
+      cat: 'Teknik',
+      icon: 'cd',
+      color: '#c9a6ff',
+      check: (st) => st.games.size >= 8,
+      progress: (st) => [st.games.size, 8],
+    },
+    {
+      id: 'full_house',
+      title: 'Tam Kapasite',
+      desc: 'Kafeyi maksimum 12 makineye ulaştır.',
+      cat: 'Teknik',
+      icon: 'grid',
+      color: '#75e3c1',
+      check: (st) => st.seats.length >= 12,
+      progress: (st) => [st.seats.length, 12],
+    },
+    {
+      id: 'hardware_max',
+      title: 'Radeon Efsanesi',
+      desc: 'En az bir makineyi Sv.3 seviyesine yükselt.',
+      cat: 'Teknik',
+      icon: 'chip',
+      color: '#44ddff',
+      check: (st) => st.seats.some((s) => s.level >= 3),
+      progress: (st) => [st.seats.length ? Math.max(...st.seats.map((s) => s.level)) : 1, 3],
+    },
+    {
+      id: 'diy_master',
+      title: 'Tornavida Ustası',
+      desc: '3 arızayı ücretsiz kendin tamir et.',
+      cat: 'Teknik',
+      icon: 'wrench',
+      color: '#d9d3be',
+      check: (st) => st.stats.diyRepairs >= 3,
+      progress: (st) => [st.stats.diyRepairs, 3],
+    },
+  ];
+
+  const BADGE_MAP = new Map(BADGES.map((b) => [b.id, b]));
+
+  // PWA yükleme yönetimi
+  const PWA = {
+    deferredPrompt: null,
+    swStatus: 'idle',
+    installed: (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true,
+  };
+
+  function generateIconDataUrl(size) {
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    const u = size / 100;
+
+    ctx.fillStyle = '#20232b';
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.fillStyle = '#222e3b';
+    ctx.fillRect(6 * u, 6 * u, 88 * u, 88 * u);
+    ctx.strokeStyle = '#e7c57c';
+    ctx.lineWidth = Math.max(2, 4.5 * u);
+    ctx.strokeRect(6 * u, 6 * u, 88 * u, 88 * u);
+
+    ctx.fillStyle = '#c6c3ac';
+    ctx.fillRect(18 * u, 16 * u, 64 * u, 44 * u);
+    ctx.strokeStyle = '#444444';
+    ctx.lineWidth = Math.max(1, 2.5 * u);
+    ctx.strokeRect(18 * u, 16 * u, 64 * u, 44 * u);
+
+    ctx.fillStyle = '#23485c';
+    ctx.fillRect(24 * u, 22 * u, 52 * u, 32 * u);
+
+    const dots = [
+      [28, 28, 8, 7, '#8cba65'],
+      [41, 36, 9, 7, '#e2bd62'],
+      [56, 28, 8, 7, '#91b9d2'],
+      [64, 42, 7, 6, '#44ddff'],
+    ];
+    for (const [dx, dy, dw, dh, col] of dots) {
+      ctx.fillStyle = col;
+      ctx.fillRect(dx * u, dy * u, dw * u, dh * u);
+    }
+
+    ctx.fillStyle = '#aaa895';
+    ctx.fillRect(40 * u, 60 * u, 20 * u, 6 * u);
+    ctx.fillStyle = '#785039';
+    ctx.fillRect(14 * u, 66 * u, 72 * u, 9 * u);
+
+    ctx.fillStyle = '#f6da8b';
+    ctx.font = `bold ${Math.round(size * 0.14)}px "Courier New", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('2004', size / 2, 85 * u);
+
+    return canvas.toDataURL('image/png');
+  }
+
+  function updateInstallButton() {
+    if (PWA.installed) {
+      els.btnInstall.textContent = 'Uygulama yüklü';
+      els.btnInstall.className = 'btn btn-toggle-on';
+      els.btnInstall.disabled = true;
+    } else if (PWA.deferredPrompt) {
+      els.btnInstall.textContent = 'Uygulama olarak yükle';
+      els.btnInstall.className = 'btn btn-install ready';
+      els.btnInstall.disabled = false;
+    } else {
+      els.btnInstall.textContent = 'Ana ekrana ekle';
+      els.btnInstall.className = 'btn btn-install';
+      els.btnInstall.disabled = false;
+    }
+  }
+
+  function initPWA() {
+    try {
+      const icon180 = generateIconDataUrl(180);
+      const icon192 = generateIconDataUrl(192);
+      const icon512 = generateIconDataUrl(512);
+
+      const appleLink = document.createElement('link');
+      appleLink.rel = 'apple-touch-icon';
+      appleLink.sizes = '180x180';
+      appleLink.href = icon180;
+      document.head.appendChild(appleLink);
+
+      const isHttp = location.protocol === 'https:' || location.protocol === 'http:';
+      const manifestObj = {
+        name: 'Thraphy — Internet Cafe 2004',
+        short_name: 'Thraphy Cafe',
+        description: '2004 temalı retro internet kafe yönetim oyunu.',
+        lang: 'tr',
+        start_url: isHttp ? location.href.split('#')[0] : './index.html',
+        scope: isHttp ? new URL('./', location.href).href : './',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#20232b',
+        theme_color: '#20232b',
+        categories: ['games', 'entertainment'],
+        icons: [
+          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+        ],
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    } catch {
+      // Manifest/ikon oluşturulamazsa oyun normal çalışır
+    }
+
+    const canSW = 'serviceWorker' in navigator && (
+      location.protocol === 'https:' ||
+      location.hostname === 'localhost' ||
+      location.hostname === '127.0.0.1'
+    );
+    if (location.protocol === 'file:') {
+      PWA.swStatus = 'local';
+    } else if (!canSW) {
+      PWA.swStatus = 'unsupported';
+    } else {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => { PWA.swStatus = 'ready'; })
+        .catch(() => { PWA.swStatus = 'error'; });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      PWA.deferredPrompt = e;
+      updateInstallButton();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      PWA.installed = true;
+      PWA.deferredPrompt = null;
+      updateInstallButton();
+      SoundFX.play('dayEnd');
+      setLog('Thraphy Cafe ana ekrana uygulama olarak eklendi!');
+    });
+
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(display-mode: standalone)');
+      const onChange = (ev) => {
+        if (ev.matches) {
+          PWA.installed = true;
+          updateInstallButton();
+        }
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+    }
+
+    updateInstallButton();
+  }
+
+  async function handleInstallClick() {
+    SoundFX.play('click', true);
+    if (PWA.deferredPrompt) {
+      const promptEvent = PWA.deferredPrompt;
+      PWA.deferredPrompt = null;
+      try {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          setLog('Uygulama yükleniyor...');
+        } else {
+          setLog('Yükleme şimdilik ertelendi.');
+        }
+      } catch {
+        openInstallHelp();
+      }
+      updateInstallButton();
+      return;
+    }
+    openInstallHelp();
+  }
+
+  function openInstallHelp() {
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+
+    const wrap = el('div');
+    let heading = 'Masaüstünde uygulama olarak yüklemek için:';
+    let steps = [
+      'Chrome veya Edge adres çubuğunun sağındaki "Yükle" simgesine tıkla.',
+      'Yoksa sağ üst menüden "Yayınla, kaydet ve paylaş" → "Uygulama olarak yükle" seçeneğini kullan.',
+    ];
+
+    if (isIOS) {
+      heading = 'iPhone / iPad (Safari) ile ana ekrana eklemek için:';
+      steps = [
+        'Sayfayı Safari tarayıcısında aç.',
+        'Alt (veya üst) çubuktaki Paylaş simgesine (kare içinden çıkan yukarı ok) dokun.',
+        'Listede aşağı kaydırıp "Ana Ekrana Ekle" seçeneğine dokun ve sağ üstteki "Ekle" ile onayla.',
+      ];
+    } else if (isAndroid) {
+      heading = 'Android (Chrome / Edge) ile ana ekrana eklemek için:';
+      steps = [
+        'Tarayıcının sağ üst köşesindeki ⋮ menüsüne dokun.',
+        '"Ana ekrana ekle" veya "Uygulamayı yükle" seçeneğine dokun.',
+        'Onay penceresinde "Ekle / Yükle" seç.',
+      ];
+    }
+
+    wrap.appendChild(el('div', { className: 'modal-sub', style: 'text-align:left; margin-bottom:6px;', text: heading }));
+    const ol = el('ol', { className: 'pwa-steps' });
+    for (const s of steps) ol.appendChild(el('li', { text: s }));
+    wrap.appendChild(ol);
+
+    let noteText = 'Tam çevrimdışı PWA önbelleği aktif.';
+    if (PWA.swStatus === 'local') {
+      noteText = 'Şu an yerel dosya (file://) üzerinden açıldı. Gerçek kurulum penceresi ve otomatik çevrimdışı Service Worker desteği için index.html ile birlikte sw.js dosyasını HTTPS bir adrese (ör. GitHub Pages veya localhost) yükleyebilirsin.';
+    } else if (PWA.swStatus === 'error') {
+      noteText = 'Oyun tek başına çalışır; tam çevrimdışı önbellek ve Chrome yükleme penceresi için index.html ile aynı klasöre sw.js dosyasını eklemen yeterli.';
+    } else if (PWA.swStatus === 'unsupported') {
+      noteText = 'Bu tarayıcı/bağlantı Service Worker desteklemiyor. HTTPS üzerinde açtığında tam PWA özellikleri devreye girer.';
+    }
+    wrap.appendChild(el('div', { className: 'pwa-note', text: noteText }));
+
+    const actions = el('div', { className: 'modal-actions' });
+    wrap.appendChild(actions);
+    const m = openModal({ title: 'Ana Ekrana Ekle (PWA)', className: 'narrow', body: wrap });
+    actions.appendChild(el('button', {
+      className: 'btn btn-gold',
+      text: 'Tamam',
+      onClick: () => {
+        SoundFX.play('click', true);
+        m.close();
+      },
+    }));
+  }
+
   const modalStack = [];
+  const toastQueue = [];
+  let toastActive = false;
+  let toastTimer = null;
 
   // Yardımcı fonksiyonlar
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-  const safeHex = (col, fallback = '#426da0') => (/^#[0-9a-fA-F]{3,6}$/.test(col) ? col : fallback);
+  const safeHex = (col, fallback = '#426da0') => (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(col) ? col : fallback);
+
+  function formatTimeNow(dateObj = new Date()) {
+    const h = String(dateObj.getHours()).padStart(2, '0');
+    const m = String(dateObj.getMinutes()).padStart(2, '0');
+    const s = String(dateObj.getSeconds()).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  }
+
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        if (typeof p.sound === 'boolean') SoundFX.setEnabled(p.sound);
+        if (typeof p.autoSave === 'boolean') state.autoSave = p.autoSave;
+        if (typeof p.musicVol === 'number' && Number.isFinite(p.musicVol)) {
+          ChiptuneMusic.setVolume(p.musicVol);
+        }
+        if (typeof p.music === 'boolean') ChiptuneMusic.setEnabled(p.music, false);
+      }
+    } catch {
+      // Tercih okunamazsa varsayılanları kullan
+    }
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        sound: SoundFX.isEnabled(),
+        autoSave: state.autoSave,
+        music: ChiptuneMusic.isEnabled(),
+        musicVol: ChiptuneMusic.getVolume(),
+      }));
+    } catch {
+      // Sessizce yoksay
+    }
+  }
+
+  function updateToggleButtons() {
+    const sOn = SoundFX.isEnabled();
+    els.btnToggleSound.textContent = sOn ? 'Ses: Açık' : 'Ses: Kapalı';
+    els.btnToggleSound.className = 'btn ' + (sOn ? 'btn-toggle-on' : 'btn-toggle-off');
+
+    const aOn = state.autoSave;
+    els.btnToggleAutoSave.textContent = aOn ? 'Oto-kayıt: Açık' : 'Oto-kayıt: Kapalı';
+    els.btnToggleAutoSave.className = 'btn ' + (aOn ? 'btn-toggle-on' : 'btn-toggle-off');
+
+    const mOn = ChiptuneMusic.isEnabled();
+    els.btnToggleMusic.textContent = mOn ? 'Müzik: Açık' : 'Müzik: Kapalı';
+    els.btnToggleMusic.className = 'btn ' + (mOn ? 'btn-music-on' : 'btn-toggle-off');
+
+    const vol = ChiptuneMusic.getVolume();
+    els.musicVol.value = String(vol);
+    els.musicVolLbl.textContent = `${vol}%`;
+  }
+
+  function updateAutoSaveChip() {
+    if (state.storageError) {
+      els.autoSaveChip.textContent = 'Oto-kayıt: Erişim yok';
+      els.autoSaveChip.className = 'autosave-chip off';
+    } else if (!state.autoSave) {
+      els.autoSaveChip.textContent = 'Oto-kayıt: Kapalı';
+      els.autoSaveChip.className = 'autosave-chip off';
+    } else if (state.lastSavedAt) {
+      els.autoSaveChip.textContent = `Oto-kayıt: ${state.lastSavedAt}`;
+      els.autoSaveChip.className = 'autosave-chip';
+    } else {
+      els.autoSaveChip.textContent = 'Oto-kayıt: Hazır';
+      els.autoSaveChip.className = 'autosave-chip';
+    }
+  }
 
   function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
@@ -890,6 +2201,190 @@
     };
   }
 
+  function computeBestProfitStreak(history) {
+    let best = 0;
+    let cur = 0;
+    for (const rec of history) {
+      if (rec && Number(rec.net) > 0) {
+        cur += 1;
+        if (cur > best) best = cur;
+      } else {
+        cur = 0;
+      }
+    }
+    return best;
+  }
+
+  function syncDerivedStats() {
+    if (state.money > state.stats.maxMoney) state.stats.maxMoney = state.money;
+    const histCustomers = state.history.reduce((sum, r) => sum + (Number(r.musteri) || 0), 0) + (state.daily ? state.daily.musteri : 0);
+    if (histCustomers > state.stats.customersServed) state.stats.customersServed = histCustomers;
+    const histCanteen = state.history.reduce((sum, r) => sum + (Number(r.urun) || 0), 0) + (state.daily ? state.daily.urun : 0);
+    if (histCanteen > state.stats.canteenSales) state.stats.canteenSales = histCanteen;
+    const bestStreak = computeBestProfitStreak(state.history);
+    if (bestStreak > state.stats.maxProfitStreak) state.stats.maxProfitStreak = bestStreak;
+  }
+
+  // Piksel rozet SVG simgeleri (24x24)
+  function createBadgeIcon(iconId, unlocked, color) {
+    const svg = svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+    const c = unlocked ? color : '#5c6678';
+    const d = unlocked ? '#242c3c' : '#2a303c';
+    const hi = unlocked ? '#fff7d6' : '#7b8597';
+
+    const r = (x, y, w, h, fill = c) => svg.appendChild(svgEl('rect', { x, y, width: w, height: h, fill }));
+
+    switch (iconId) {
+      case 'door':
+        r(6, 3, 12, 18, c); r(8, 5, 8, 14, d); r(13, 11, 2, 2, hi); r(4, 20, 16, 2, c);
+        break;
+      case 'smile':
+        r(5, 5, 14, 14, c); r(8, 9, 2, 2, d); r(14, 9, 2, 2, d); r(8, 14, 8, 2, d); r(7, 13, 2, 1, d); r(15, 13, 2, 1, d);
+        break;
+      case 'crown':
+        r(3, 15, 18, 4, c); r(4, 9, 4, 6, c); r(10, 6, 4, 9, c); r(16, 9, 4, 6, c); r(10, 16, 4, 2, hi);
+        break;
+      case 'sun':
+        r(8, 8, 8, 8, c); r(11, 3, 2, 3, c); r(11, 18, 2, 3, c); r(3, 11, 3, 2, c); r(18, 11, 3, 2, c);
+        r(5, 5, 2, 2, hi); r(17, 5, 2, 2, hi); r(5, 17, 2, 2, hi); r(17, 17, 2, 2, hi);
+        break;
+      case 'calendar':
+        r(4, 5, 16, 15, c); r(6, 9, 12, 9, d); r(7, 3, 2, 4, hi); r(15, 3, 2, 4, hi); r(8, 11, 3, 3, c); r(13, 11, 3, 3, c);
+        break;
+      case 'coin':
+        r(6, 4, 12, 16, c); r(4, 6, 16, 12, c); r(8, 7, 8, 10, d); r(10, 8, 4, 8, hi);
+        break;
+      case 'bank':
+        r(3, 9, 18, 2, hi); r(5, 6, 14, 3, c); r(9, 4, 6, 2, c); r(5, 11, 3, 7, c); r(10.5, 11, 3, 7, c); r(16, 11, 3, 7, c); r(3, 18, 18, 3, hi);
+        break;
+      case 'flame':
+        r(10, 3, 4, 5, hi); r(8, 7, 8, 6, c); r(6, 11, 12, 7, c); r(9, 13, 6, 5, hi); r(8, 18, 8, 3, c);
+        break;
+      case 'toast':
+        r(4, 6, 16, 13, c); r(6, 4, 12, 3, c); r(6, 8, 12, 9, d); r(8, 10, 8, 5, hi);
+        break;
+      case 'cup':
+        r(6, 7, 12, 13, c); r(5, 5, 14, 2, hi); r(12, 2, 2, 4, hi); r(8, 10, 8, 6, d);
+        break;
+      case 'chat':
+        r(4, 5, 16, 11, c); r(6, 16, 4, 4, c); r(7, 9, 2, 2, d); r(11, 9, 2, 2, d); r(15, 9, 2, 2, d);
+        break;
+      case 'cd':
+        r(5, 5, 14, 14, c); r(7, 3, 10, 18, c); r(3, 7, 18, 10, c); r(9, 9, 6, 6, d); r(11, 11, 2, 2, hi);
+        break;
+      case 'grid':
+        r(4, 4, 7, 7, c); r(13, 4, 7, 7, hi); r(4, 13, 7, 7, hi); r(13, 13, 7, 7, c);
+        break;
+      case 'chip':
+        r(6, 6, 12, 12, c); r(9, 9, 6, 6, d); r(8, 3, 2, 3, hi); r(14, 3, 2, 3, hi); r(8, 18, 2, 3, hi); r(14, 18, 2, 3, hi);
+        r(3, 8, 3, 2, hi); r(3, 14, 3, 2, hi); r(18, 8, 3, 2, hi); r(18, 14, 3, 2, hi);
+        break;
+      case 'wrench':
+        r(5, 5, 6, 6, c); r(7, 7, 2, 2, d); r(10, 10, 9, 4, c); r(15, 14, 4, 5, hi);
+        break;
+      case 'target':
+        r(4, 4, 16, 16, c); r(7, 7, 10, 10, d); r(9, 9, 6, 6, hi); r(11, 11, 2, 2, d);
+        break;
+      default:
+        r(6, 6, 12, 12, c);
+    }
+    return svg;
+  }
+
+  function clearToasts() {
+    toastQueue.length = 0;
+    toastActive = false;
+    if (toastTimer !== null) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+    els.toastRoot.textContent = '';
+  }
+
+  function showNextToast() {
+    if (toastActive || !toastQueue.length) return;
+    toastActive = true;
+    const { badge } = toastQueue.shift();
+    els.toastRoot.textContent = '';
+
+    const medal = el('div', { className: 'badge-medal' }, [
+      createBadgeIcon(badge.icon, true, badge.color),
+    ]);
+    const card = el('div', {
+      className: 'badge-toast',
+      role: 'button',
+      tabindex: '0',
+      onClick: () => {
+        if (toastTimer !== null) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        els.toastRoot.textContent = '';
+        toastActive = false;
+        SoundFX.play('click', true);
+        openBadges();
+      },
+    }, [
+      medal,
+      el('div', {}, [
+        el('div', { className: 'toast-kicker', text: 'Yeni Başarım Açıldı!' }),
+        el('div', { className: 'toast-title', text: badge.title }),
+        el('div', { className: 'toast-desc', text: badge.desc }),
+      ]),
+    ]);
+
+    els.toastRoot.appendChild(card);
+    SoundFX.play('badge');
+
+    toastTimer = setTimeout(() => {
+      els.toastRoot.textContent = '';
+      toastTimer = null;
+      toastActive = false;
+      showNextToast();
+    }, 3800);
+  }
+
+  function enqueueBadgeToast(badge) {
+    toastQueue.push({ badge });
+    showNextToast();
+  }
+
+  function checkBadges(silent = false) {
+    syncDerivedStats();
+    const newly = [];
+    const currentDay = Math.floor(state.clock / 60) + 1;
+    const nowIso = new Date().toISOString();
+
+    for (const b of BADGES) {
+      if (state.unlockedBadges.has(b.id)) continue;
+      if (b.check(state)) {
+        const info = { id: b.id, day: currentDay, unlockedAt: nowIso };
+        state.unlockedBadges.set(b.id, info);
+        newly.push(b);
+      }
+    }
+
+    if (newly.length && !silent) {
+      state.unseenBadges += newly.length;
+      for (const b of newly) {
+        enqueueBadgeToast(b);
+      }
+      setLog(`Başarım açıldı: ${newly.map((b) => b.title).join(', ')}!`);
+      updateBadgesButton();
+    } else if (newly.length) {
+      updateBadgesButton();
+    }
+    return newly;
+  }
+
+  function updateBadgesButton() {
+    const count = state.unlockedBadges.size;
+    els.btnBadges.textContent = `Başarımlar (${count}/${BADGES.length})`;
+    if (state.unseenBadges > 0) {
+      els.btnBadges.appendChild(el('span', { className: 'badge green', text: `+${state.unseenBadges}` }));
+    }
+  }
+
   function finalizeDay() {
     const dayNum = Math.floor(state.clock / 60);
     const status = state.money < 0 ? 'İFLAS!' : 'Tamamlandı';
@@ -926,10 +2421,16 @@
         className: 'modal-close',
         text: '×',
         'aria-label': 'Kapat',
-        onClick: () => entry.close(),
+        onClick: () => {
+          SoundFX.play('click', true);
+          entry.close();
+        },
       }));
       backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) entry.close();
+        if (e.target === backdrop) {
+          SoundFX.play('click', true);
+          entry.close();
+        }
       });
     }
 
@@ -953,7 +2454,10 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modalStack.length > 0) {
       const top = modalStack[modalStack.length - 1];
-      if (top.allowClose) top.close();
+      if (top.allowClose) {
+        SoundFX.play('click', true);
+        top.close();
+      }
     }
   });
 
@@ -966,7 +2470,10 @@
     body.lastChild.appendChild(el('button', {
       className: 'btn',
       text: 'Tamam',
-      onClick: () => m.close(),
+      onClick: () => {
+        SoundFX.play('click', true);
+        m.close();
+      },
     }));
   }
 
@@ -980,6 +2487,7 @@
       className: 'btn btn-gold',
       text: 'Evet',
       onClick: () => {
+        SoundFX.play('click', true);
         m.close();
         onYes();
       },
@@ -987,11 +2495,14 @@
     body.lastChild.appendChild(el('button', {
       className: 'btn',
       text: 'Vazgeç',
-      onClick: () => m.close(),
+      onClick: () => {
+        SoundFX.play('click', true);
+        m.close();
+      },
     }));
   }
 
-  // Piksel SVG çizimi (orijinal Tkinter koordinatlarının vektör karşılığı)
+  // Piksel SVG çizimi
   function createSeatSvg(s) {
     const p = s.user;
     const broken = s.broken;
@@ -1005,9 +2516,7 @@
     const bezel = { 1: '#c6c3ac', 2: '#9aa4ad', 3: '#2d333b' }[lvl];
     const bezelOut = lvl === 3 ? '#5599cc' : '#444444';
 
-    // Masa
     svg.appendChild(svgEl('rect', { x: 0, y: 24, width: 120, height: 49, fill: '#785039', stroke: '#49362a', 'stroke-width': 3 }));
-    // Monitör çerçevesi
     svg.appendChild(svgEl('rect', { x: 13, y: 2, width: 63, height: 48, fill: bezel, stroke: bezelOut, 'stroke-width': 3 }));
 
     if (broken) {
@@ -1041,10 +2550,8 @@
       svg.appendChild(svgEl('rect', { x: 63, y: 43, width: 8, height: 3, fill: '#44ddff' }));
     }
 
-    // Monitör ayağı
     svg.appendChild(svgEl('rect', { x: 37, y: 50, width: 16, height: 7, fill: lvl < 3 ? '#aaa895' : '#4b5563' }));
 
-    // Kasa / PS2
     const caseCol = s.kind === 'PS2'
       ? (lvl === 3 ? '#24272b' : '#35383c')
       : (lvl === 3 ? '#3b424c' : '#d1cbb4');
@@ -1068,10 +2575,8 @@
     lvlTxt.textContent = `S${lvl}`;
     svg.appendChild(lvlTxt);
 
-    // Klavye
     svg.appendChild(svgEl('rect', { x: 20, y: 63, width: 50, height: 8, fill: lvl === 3 ? '#2b2e33' : '#ddd8c8', stroke: '#777777', 'stroke-width': 1 }));
 
-    // Müşteri (piksel karakter)
     if (!broken && p) {
       const px = 44;
       const py = 56;
@@ -1110,7 +2615,6 @@
   }
 
   function render() {
-    // Üst çubuk
     const day = Math.floor(state.clock / 60) + 1;
     const hour = String(8 + Math.floor((state.clock % 60) / 5)).padStart(2, '0');
     els.statusBar.textContent = '';
@@ -1120,11 +2624,11 @@
       `Gider: ${state.expense}`,
       `Gün: ${day}`,
       `Saat: ${hour}:00`,
+      `Rozet: ${state.unlockedBadges.size}/${BADGES.length}`,
     ]) {
       els.statusBar.appendChild(el('span', { className: 'stat', text: txt }));
     }
 
-    // Masalar
     els.seatsGrid.textContent = '';
     state.seats.forEach((s, i) => {
       const p = s.user;
@@ -1163,7 +2667,10 @@
 
     const brokenCount = state.seats.filter((s) => s.broken).length;
     const emptyStock = Object.values(state.stock).filter((v) => v === 0).length;
-    els.floorFooter.textContent = `GİRİŞ  /  ${state.questions.length} soru  /  ${state.orders.length} sipariş  /  ${brokenCount} bozuk  /  ${emptyStock} tükenen ürün`;
+    els.footerInfo.textContent = `GİRİŞ  /  ${state.questions.length} soru  /  ${state.orders.length} sipariş  /  ${brokenCount} bozuk  /  ${emptyStock} tükenen ürün`;
+    updateAutoSaveChip();
+    updateToggleButtons();
+    updateBadgesButton();
 
     setButtonBadge(els.btnAnswer, 'Müşteriye cevap ver', state.questions.length, 'amber');
     setButtonBadge(els.btnServe, 'Kantin / Sipariş', state.orders.length, 'blue');
@@ -1171,8 +2678,9 @@
     setButtonBadge(els.btnRepair, 'Tamir et', brokenCount, '');
   }
 
-  function resetGame() {
+  function resetGame(clearStored = true) {
     closeAllModals();
+    clearToasts();
     state.money = 750;
     state.income = 0;
     state.expense = 0;
@@ -1190,6 +2698,13 @@
     state.seats = ['PC', 'PC', 'PC', 'PS2'].map((kind) => ({
       kind, user: null, broken: false, level: 1,
     }));
+    state.stats = createDefaultStats(state.money);
+    state.unlockedBadges = new Map();
+    state.unseenBadges = 0;
+    if (clearStored) {
+      clearAutoSave();
+    }
+    ChiptuneMusic.sync();
     setLog('2004 yılı. Kafen açıldı! Boş masaya tıklayarak oyun oynayabilirsin.');
     render();
   }
@@ -1198,7 +2713,7 @@
     const free = state.seats.filter((s) =>
       !s.user && !s.broken && [...state.games].some((g) => CATALOG[g][0] === s.kind)
     );
-    if (!free.length) return;
+    if (!free.length) return false;
     const s = pick(free);
     const matchingGames = [...state.games].filter((g) => CATALOG[g][0] === s.kind);
     const game = pick(matchingGames);
@@ -1214,6 +2729,7 @@
     s.user = p;
     state.people.push(p);
     setLog(`${p.name} geldi: ${game} (${s.kind} Sv.${s.level})`);
+    return true;
   }
 
   function removeCustomer(p) {
@@ -1226,7 +2742,15 @@
     if (state.over || state.paused) return;
     state.clock += 1;
 
-    if (Math.random() < 0.42) arrive();
+    const sfxRank = { arrive: 1, question: 2, order: 3, pay: 4, broken: 5, dayEnd: 6, bankrupt: 7 };
+    let tickSfx = null;
+    const queueSfx = (name) => {
+      if (!tickSfx || sfxRank[name] > sfxRank[tickSfx]) tickSfx = name;
+    };
+
+    if (Math.random() < 0.42 && arrive()) {
+      queueSfx('arrive');
+    }
 
     const working = state.seats.filter((s) => !s.broken);
     if (working.length && Math.random() < 0.045) {
@@ -1244,6 +2768,7 @@
         } else {
           setLog(`Boş ${s.kind} bozuldu (${issue}) Tıklayıp tamir et!`);
         }
+        queueSfx('broken');
       }
     }
 
@@ -1265,10 +2790,12 @@
           const q = pick(qPool);
           state.questions.push([p, q]);
           p.speech = q;
+          queueSfx('question');
         } else if (Math.random() < 0.08) {
           const item = pick(menuKeys);
           state.orders.push([p, item]);
           p.speech = `${item} alabilir miyim?`;
+          queueSfx('order');
         }
       }
       if (p.time <= 0) {
@@ -1279,9 +2806,11 @@
         state.income += pay;
         state.daily.oturum += pay;
         state.daily.musteri += 1;
+        state.stats.customersServed += 1;
         s.user = null;
         removeCustomer(p);
         setLog(`${p.name} ayrıldı, ${pay} TL ödedi (${s.kind} Sv.${s.level}).`);
+        queueSfx('pay');
       }
     }
 
@@ -1293,10 +2822,15 @@
       const summary = finalizeDay();
       if (state.money < 0) {
         state.over = true;
+        ChiptuneMusic.sync();
         setLog(`Kira ve elektrik (${cost} TL) sonrası İFLAS! Yeniden başlat düğmesine bas.`);
+        SoundFX.play('bankrupt');
       } else {
         setLog(`Gün ${summary.gun} sona erdi! Kira ve elektrik: ${cost} TL`);
+        SoundFX.play('dayEnd');
       }
+      checkBadges(false);
+      autoSave();
       render();
       openReport(true);
       return;
@@ -1304,15 +2838,24 @@
 
     if (state.money < 0) {
       state.over = true;
+      ChiptuneMusic.sync();
       setLog('İFLAS! Yeniden başlat düğmesine bas.');
+      queueSfx('bankrupt');
     }
 
+    if (tickSfx) SoundFX.play(tickSfx);
+    checkBadges(false);
+    autoSave();
     render();
   }
 
-  function buy(price, action, cat = 'diger') {
-    if (state.over) return false;
+  function buy(price, action, cat = 'diger', soundName = 'buy') {
+    if (state.over) {
+      SoundFX.play('error', true);
+      return false;
+    }
     if (state.money < price) {
+      SoundFX.play('error', true);
       showNotice('Market', 'Yetersiz para.');
       return false;
     }
@@ -1322,12 +2865,16 @@
       state.daily[cat] += price;
     }
     action();
+    SoundFX.play(soundName, true);
+    checkBadges(false);
+    autoSave();
     render();
     return true;
   }
 
   // 1. Oyun CD Marketi
   function openShop() {
+    SoundFX.play('click', true);
     const cols = el('div', { className: 'cols-2' });
     const stacks = {};
     for (const kind of ['PC', 'PS2']) {
@@ -1371,6 +2918,7 @@
 
   // 2. Kantin Deposu
   function openCanteenShop() {
+    SoundFX.play('click', true);
     const wrap = el('div');
     const cols = el('div', { className: 'cols-2' });
     const drinkBox = el('div', { className: 'group-box' }, [el('h4', { className: 'group-title', text: 'İçecekler' })]);
@@ -1405,6 +2953,7 @@
       const total = lowItems.reduce((sum, it) => sum + WHOLESALE[it][1], 0);
       buy(total, () => {
         for (const it of lowItems) state.stock[it] += WHOLESALE[it][0];
+        state.stats.wholesaleRefills += 1;
         setLog(`${lowItems.length} ürünün stoğu toptan yenilendi (-${total} TL).`);
         refresh();
       }, 'kantin_alis');
@@ -1440,6 +2989,7 @@
 
   // 3. Donanım Marketi
   function openHardware() {
+    SoundFX.play('click', true);
     const wrap = el('div');
     const buyBox = el('div', { className: 'group-box', style: 'margin-bottom:10px;' }, [
       el('h4', { className: 'group-title', text: 'Yeni Makine Satın Al (Maks. 12)' }),
@@ -1493,6 +3043,7 @@
         text: `Yeni ${kind} satın al — ${price} TL`,
         onClick: () => {
           if (state.seats.length >= 12) {
+            SoundFX.play('error', true);
             showNotice('Market', 'Kafe dolu!');
             return;
           }
@@ -1512,13 +3063,18 @@
 
   // 4. Tamir
   function openRepair(seat = null) {
-    if (state.over) return;
+    if (state.over) {
+      SoundFX.play('error', true);
+      return;
+    }
     const target = seat || state.seats.find((s) => s.broken);
     if (!target) {
+      SoundFX.play('click', true);
       setLog('Şu anda bozuk makine yok.');
       return;
     }
     if (!target.broken) return;
+    SoundFX.play('click', true);
     const idx = state.seats.indexOf(target) + 1;
     const cost = target.kind === 'PC' ? 40 : 50;
     let clicks = 0;
@@ -1547,10 +3103,15 @@
       clicks += 1;
       const left = 3 - clicks;
       if (left > 0) {
+        SoundFX.play('repairTap', true);
         diyBtn.textContent = `Kendin tamir et (Ücretsiz — ${left} tık kaldı)`;
       } else {
         target.broken = false;
+        state.stats.diyRepairs += 1;
+        SoundFX.play('repairDone', true);
         setLog(`${idx}. ${target.kind} başarıyla tamir edildi!`);
+        checkBadges(false);
+        autoSave();
         m.close();
         render();
       }
@@ -1559,24 +3120,31 @@
     fastBtn.addEventListener('click', () => {
       if (!target.broken) { m.close(); return; }
       if (state.money < cost) {
+        SoundFX.play('error', true);
         showNotice('Tamir', 'Yetersiz para! Ücretsiz kendin tamir edebilirsin.');
         return;
       }
       buy(cost, () => {
         target.broken = false;
+        state.stats.paidRepairs += 1;
         setLog(`${idx}. ${target.kind} tamirci tarafından tamir edildi (-${cost} TL).`);
         m.close();
-      }, 'tamir');
+      }, 'tamir', 'repairDone');
     });
   }
 
   // 5. Kantin Sipariş Teslim
   function openServe(customer = null) {
-    if (state.over) return;
+    if (state.over) {
+      SoundFX.play('error', true);
+      return;
+    }
     if (!state.orders.length) {
+      SoundFX.play('click', true);
       setLog('Şu anda bekleyen yiyecek/içecek siparişi yok.');
       return;
     }
+    SoundFX.play('click', true);
     let order = customer ? state.orders.find((o) => o[0] === customer) : state.orders[0];
     if (!order) order = state.orders[0];
     const [p, item] = order;
@@ -1600,6 +3168,7 @@
       if (idx !== -1) {
         if (ok) {
           if (state.stock[item] <= 0) {
+            SoundFX.play('error', true);
             showNotice('Kantin', `${item} tükendi! Depodan yenilemelisin.`);
             return;
           }
@@ -1609,15 +3178,20 @@
           state.income += price;
           state.daily.kantin += price;
           state.daily.urun += 1;
+          state.stats.canteenSales += 1;
           p.mood = Math.min(100, p.mood + 15);
           p.speech = DRINKS.has(item) ? 'Oh, ferahladım!' : 'Eline sağlık!';
           setLog(`${p.name} ${item} aldı, ${price} TL ödedi. (Kalan stok: ${state.stock[item]})`);
+          SoundFX.play('serve', true);
         } else {
           state.orders.splice(idx, 1);
           p.mood = Math.max(0, p.mood - 15);
           p.speech = 'Peki, canım istemişti...';
           setLog(`${p.name} istediği ${item} olmadığı için üzüldü.`);
+          SoundFX.play('replyBad', true);
         }
+        checkBadges(false);
+        autoSave();
       }
       m.close();
       render();
@@ -1654,9 +3228,11 @@
   // 6. Müşteri Sorusu
   function openAnswer(customer = null) {
     if (!state.questions.length) {
+      SoundFX.play('click', true);
       setLog('Şu anda bekleyen soru yok.');
       return;
     }
+    SoundFX.play('click', true);
     let qPair = customer ? state.questions.find((q) => q[0] === customer) : state.questions[0];
     if (!qPair) qPair = state.questions[0];
     const [p, q] = qPair;
@@ -1680,7 +3256,13 @@
             state.questions.splice(idx, 1);
             p.mood = Math.min(100, Math.max(0, p.mood + (ok ? 25 : -20)));
             p.speech = ok ? 'Teşekkürler!' : 'Peki...';
-            if (ok && q === 'Biraz daha süre?') p.time += 5;
+            if (ok) {
+              state.stats.questionsAnsweredGood += 1;
+              if (q === 'Biraz daha süre?') p.time += 5;
+            }
+            SoundFX.play(ok ? 'replyGood' : 'replyBad', true);
+            checkBadges(false);
+            autoSave();
           }
           m.close();
           render();
@@ -1699,12 +3281,17 @@
 
   // 8. Retro Mini Oyun — Hedef Vur (Hem fare hem dokunmatik)
   function openMiniGame(seat = null) {
-    if (state.over) return;
+    if (state.over) {
+      SoundFX.play('error', true);
+      return;
+    }
     const targetSeat = seat || state.seats.find((s) => !s.user && !s.broken);
     if (!targetSeat) {
+      SoundFX.play('error', true);
       setLog('Boş ve sağlam makine yok!');
       return;
     }
+    SoundFX.play('click', true);
 
     const canvas = el('canvas', {
       className: 'mini-canvas',
@@ -1715,14 +3302,14 @@
     const scoreLbl = el('div', {
       className: 'modal-sub',
       style: 'margin-top:8px;',
-      text: 'Puan: 0 — 20 saniye',
+      text: `Puan: 0 — 20 saniye (Rekor: ${state.stats.miniGameBest})`,
     });
 
     const body = el('div', {}, [canvas, scoreLbl]);
     let score = 0;
     let timeLeft = 20;
     let active = true;
-    let box = { x: 100, y: 80, s: 30 };
+    let box = { x: 100, y: 80, s: 28 };
 
     function drawTarget() {
       ctx.fillStyle = '#172b24';
@@ -1743,13 +3330,23 @@
       if (!active) return;
       active = false;
       clearInterval(timerId);
+      state.stats.miniGamePlays += 1;
+      const isRecord = score > state.stats.miniGameBest;
+      if (isRecord) state.stats.miniGameBest = score;
+      SoundFX.play('miniEnd');
       ctx.fillStyle = '#172b24';
       ctx.fillRect(0, 0, 380, 260);
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 18px Courier New, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`Oyun bitti! Puan: ${score}`, 190, 130);
-      scoreLbl.textContent = `Oyun bitti! Toplam puan: ${score}`;
+      ctx.fillText(`Oyun bitti! Puan: ${score}`, 190, 122);
+      ctx.font = 'bold 13px Courier New, monospace';
+      ctx.fillStyle = '#f6da8b';
+      ctx.fillText(isRecord ? `YENİ REKOR: ${state.stats.miniGameBest}` : `Rekor: ${state.stats.miniGameBest}`, 190, 150);
+      scoreLbl.textContent = `Oyun bitti! Puan: ${score} (Rekor: ${state.stats.miniGameBest})`;
+      checkBadges(false);
+      autoSave();
+      render();
     }
 
     canvas.addEventListener('pointerdown', (e) => {
@@ -1759,10 +3356,10 @@
       const scaleY = canvas.height / rect.height;
       const x = (e.clientX - rect.left) * scaleX;
       const y = (e.clientY - rect.top) * scaleY;
-      // Mobilde rahat vuruş için küçük bir dokunuş payı (+6px)
       if (x >= box.x - 6 && x <= box.x + box.s + 6 && y >= box.y - 6 && y <= box.y + box.s + 6) {
         score += 1;
-        scoreLbl.textContent = `Puan: ${score} — ${timeLeft} saniye`;
+        SoundFX.play('hit', true);
+        scoreLbl.textContent = `Puan: ${score} — ${timeLeft} saniye (Rekor: ${state.stats.miniGameBest})`;
         spawn();
       }
     });
@@ -1770,7 +3367,7 @@
     const timerId = setInterval(() => {
       timeLeft -= 1;
       if (timeLeft <= 0) endMiniGame();
-      else scoreLbl.textContent = `Puan: ${score} — ${timeLeft} saniye`;
+      else scoreLbl.textContent = `Puan: ${score} — ${timeLeft} saniye (Rekor: ${state.stats.miniGameBest})`;
     }, 1000);
 
     spawn();
@@ -1785,9 +3382,406 @@
     });
   }
 
-  // 9. Gün Sonu Gelir-Gider Raporu
+  // 9. Başarımlar / Rozetler Penceresi
+  function openBadges() {
+    SoundFX.play('click', true);
+    state.unseenBadges = 0;
+    updateBadgesButton();
+
+    let activeFilter = 'Tümü';
+    const filters = ['Tümü', 'Açılan', 'Kilitli', 'Kafe', 'Ekonomi', 'Kantin', 'Teknik'];
+
+    const wrap = el('div');
+    const summaryTop = el('div', { className: 'badges-summary-top' });
+    const summaryCount = el('span');
+    const summaryPct = el('span');
+    summaryTop.appendChild(summaryCount);
+    summaryTop.appendChild(summaryPct);
+
+    const overallFill = el('div', { className: 'overall-fill' });
+    const summaryBox = el('div', { className: 'badges-summary' }, [
+      summaryTop,
+      el('div', { className: 'overall-track' }, [overallFill]),
+    ]);
+
+    const filterRow = el('div', { className: 'filter-row' });
+    const grid = el('div', { className: 'badges-grid' });
+    const actions = el('div', { className: 'modal-actions' });
+
+    wrap.appendChild(summaryBox);
+    wrap.appendChild(filterRow);
+    wrap.appendChild(grid);
+    wrap.appendChild(actions);
+
+    function renderFilterPills() {
+      filterRow.textContent = '';
+      for (const f of filters) {
+        filterRow.appendChild(el('button', {
+          className: 'filter-pill' + (activeFilter === f ? ' active' : ''),
+          text: f,
+          onClick: () => {
+            SoundFX.play('click', true);
+            activeFilter = f;
+            renderFilterPills();
+            renderGrid();
+          },
+        }));
+      }
+    }
+
+    function renderGrid() {
+      syncDerivedStats();
+      const unlockedCount = state.unlockedBadges.size;
+      const pct = Math.round((unlockedCount / BADGES.length) * 100);
+      summaryCount.textContent = `AÇILAN ROZETLER: ${unlockedCount} / ${BADGES.length}`;
+      summaryPct.textContent = `%${pct}`;
+      overallFill.style.width = `${pct}%`;
+
+      grid.textContent = '';
+      const filtered = BADGES.filter((b) => {
+        const isOpen = state.unlockedBadges.has(b.id);
+        if (activeFilter === 'Tümü') return true;
+        if (activeFilter === 'Açılan') return isOpen;
+        if (activeFilter === 'Kilitli') return !isOpen;
+        return b.cat === activeFilter;
+      });
+
+      if (!filtered.length) {
+        grid.appendChild(el('div', {
+          style: 'grid-column: 1 / -1; text-align:center; padding:18px; color:#aeb8c7; font-family:var(--mono); font-size:12.5px;',
+          text: 'Bu filtrede henüz rozet yok.',
+        }));
+        return;
+      }
+
+      for (const b of filtered) {
+        const info = state.unlockedBadges.get(b.id);
+        const unlocked = Boolean(info);
+        const card = el('div', { className: 'badge-card ' + (unlocked ? 'unlocked' : 'locked') });
+        card.appendChild(el('div', { className: 'badge-medal' }, [
+          createBadgeIcon(b.icon, unlocked, b.color),
+        ]));
+
+        const infoBox = el('div', { className: 'badge-info' });
+        infoBox.appendChild(el('div', { className: 'badge-head' }, [
+          el('span', { className: 'badge-title', text: b.title }),
+          el('span', { className: 'badge-cat', text: b.cat }),
+        ]));
+        infoBox.appendChild(el('div', { className: 'badge-desc', text: b.desc }));
+
+        if (unlocked) {
+          infoBox.appendChild(el('div', {
+            className: 'badge-meta',
+            text: `Açıldı • Gün ${info.day || 1}`,
+          }));
+        } else {
+          const [curRaw, target] = b.progress(state);
+          const cur = Math.max(0, Math.min(target, curRaw));
+          const pFill = el('div', { className: 'badge-progress-fill', style: `width:${Math.round((cur / target) * 100)}%` });
+          infoBox.appendChild(el('div', { className: 'badge-progress' }, [
+            el('div', { className: 'badge-progress-track' }, [pFill]),
+            el('span', { text: `${cur}/${target}` }),
+          ]));
+        }
+
+        card.appendChild(infoBox);
+        grid.appendChild(card);
+      }
+    }
+
+    const m = openModal({ title: 'Thraphy — Başarımlar ve Rozetler', className: 'dark', body: wrap });
+    actions.appendChild(el('button', {
+      className: 'btn',
+      text: 'Kapat',
+      onClick: () => {
+        SoundFX.play('click', true);
+        m.close();
+      },
+    }));
+
+    renderFilterPills();
+    renderGrid();
+  }
+
+  // 10. Günlük Kâr-Zarar Trend Çizgi Grafiği (HiDPI Canvas)
+  function drawTrendChart(canvas, entries, mode, selectedIdx, hoverIdx) {
+    const cssW = Math.max(240, canvas.clientWidth || (canvas.parentElement ? canvas.parentElement.clientWidth : 520) || 520);
+    const cssH = canvas.clientHeight || 190;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Arka plan
+    ctx.fillStyle = '#131720';
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    const pad = { top: 24, right: 16, bottom: 28, left: 52 };
+    const plotW = Math.max(60, cssW - pad.left - pad.right);
+    const plotH = Math.max(60, cssH - pad.top - pad.bottom);
+
+    let minVal = 0;
+    let maxVal = 100;
+
+    if (mode === 'net') {
+      const vals = entries.map((r) => r.net);
+      minVal = Math.min(0, ...vals);
+      maxVal = Math.max(0, ...vals);
+      const span = Math.max(60, maxVal - minVal);
+      const margin = span * 0.16;
+      minVal = minVal < 0 ? minVal - margin : Math.min(0, -span * 0.12);
+      maxVal = maxVal > 0 ? maxVal + margin : Math.max(0, span * 0.12);
+    } else if (mode === 'inout') {
+      const vals = entries.flatMap((r) => [r.gelir, r.gider]);
+      minVal = 0;
+      maxVal = Math.max(100, ...vals) * 1.16;
+    } else {
+      const vals = entries.map((r) => r.bitis);
+      minVal = Math.min(0, ...vals);
+      maxVal = Math.max(800, ...vals);
+      const span = Math.max(100, maxVal - minVal);
+      minVal = minVal < 0 ? minVal - span * 0.12 : 0;
+      maxVal += span * 0.12;
+    }
+
+    const range = Math.max(1, maxVal - minVal);
+    const valToY = (v) => pad.top + plotH - ((v - minVal) / range) * plotH;
+    const n = entries.length;
+    const idxToX = (i) => (n === 1 ? pad.left + plotW / 2 : pad.left + (i / (n - 1)) * plotW);
+
+    // Yatay ızgara çizgileri
+    ctx.font = '10px Courier New, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const gridSteps = 4;
+    for (let g = 0; g <= gridSteps; g++) {
+      const v = minVal + (range * g) / gridSteps;
+      const y = valToY(v);
+      ctx.strokeStyle = '#222836';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(pad.left + plotW, y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#8d99ab';
+      ctx.fillText(`${Math.round(v)}`, pad.left - 6, y);
+    }
+
+    // 0 TL referans çizgisi
+    const zeroY = valToY(0);
+    if (zeroY >= pad.top - 1 && zeroY <= pad.top + plotH + 1) {
+      ctx.save();
+      ctx.strokeStyle = mode === 'net' ? '#8c96a8' : '#4a5468';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, zeroY);
+      ctx.lineTo(pad.left + plotW, zeroY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Seçili gün dikey kılavuzu
+    const hiIdx = (hoverIdx != null && hoverIdx >= 0 && hoverIdx < n) ? hoverIdx : selectedIdx;
+    if (hiIdx >= 0 && hiIdx < n) {
+      const hx = idxToX(hiIdx);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(246, 218, 139, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(hx, pad.top);
+      ctx.lineTo(hx, pad.top + plotH);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Veri çizgileri
+    if (mode === 'net') {
+      const drawSeg = (x0, v0, x1, v1, dashed) => {
+        const y0 = valToY(v0);
+        const y1 = valToY(v1);
+        const fillCol = (v0 >= 0 && v1 >= 0) ? 'rgba(126, 240, 138, 0.22)' : 'rgba(255, 107, 107, 0.22)';
+        const strokeCol = (v0 >= 0 && v1 >= 0) ? '#7ef08a' : '#ff6b6b';
+
+        ctx.fillStyle = fillCol;
+        ctx.beginPath();
+        ctx.moveTo(x0, zeroY);
+        ctx.lineTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.lineTo(x1, zeroY);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.save();
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2.2;
+        if (dashed) ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      for (let i = 0; i < n - 1; i++) {
+        const x0 = idxToX(i);
+        const x1 = idxToX(i + 1);
+        const v0 = entries[i].net;
+        const v1 = entries[i + 1].net;
+        const dashed = entries[i + 1].durum === 'Devam Ediyor';
+
+        if ((v0 > 0 && v1 < 0) || (v0 < 0 && v1 > 0)) {
+          const t = v0 / (v0 - v1);
+          const xc = x0 + (x1 - x0) * t;
+          drawSeg(x0, v0, xc, 0, dashed);
+          drawSeg(xc, 0, x1, v1, dashed);
+        } else {
+          drawSeg(x0, v0, x1, v1, dashed);
+        }
+      }
+
+      // Tek gün için yatay referans kısa çubuk
+      if (n === 1) {
+        const x = idxToX(0);
+        const y = valToY(entries[0].net);
+        ctx.fillStyle = entries[0].net >= 0 ? 'rgba(126, 240, 138, 0.3)' : 'rgba(255, 107, 107, 0.3)';
+        ctx.fillRect(x - 10, Math.min(y, zeroY), 20, Math.abs(y - zeroY));
+      }
+
+      // Noktalar
+      for (let i = 0; i < n; i++) {
+        const rec = entries[i];
+        const x = idxToX(i);
+        const y = valToY(rec.net);
+        const col = rec.net >= 0 ? '#7ef08a' : '#ff6b6b';
+        const isSel = i === hiIdx;
+        if (isSel) {
+          ctx.beginPath();
+          ctx.arc(x, y, 7, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(246, 218, 139, 0.25)';
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, isSel ? 4.5 : 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = rec.durum === 'Devam Ediyor' ? '#131720' : col;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isSel ? '#f6da8b' : col;
+        ctx.stroke();
+      }
+    } else if (mode === 'inout') {
+      const drawSeries = (key, col) => {
+        for (let i = 0; i < n - 1; i++) {
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.2;
+          if (entries[i + 1].durum === 'Devam Ediyor') ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(idxToX(i), valToY(entries[i][key]));
+          ctx.lineTo(idxToX(i + 1), valToY(entries[i + 1][key]));
+          ctx.stroke();
+          ctx.restore();
+        }
+        for (let i = 0; i < n; i++) {
+          const rec = entries[i];
+          const x = idxToX(i);
+          const y = valToY(rec[key]);
+          const isSel = i === hiIdx;
+          ctx.beginPath();
+          ctx.arc(x, y, isSel ? 4.5 : 3.3, 0, Math.PI * 2);
+          ctx.fillStyle = rec.durum === 'Devam Ediyor' ? '#131720' : col;
+          ctx.fill();
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = isSel ? '#f6da8b' : col;
+          ctx.stroke();
+        }
+      };
+      drawSeries('gelir', '#7ef08a');
+      drawSeries('gider', '#ff8b8b');
+
+      // Küçük lejant
+      ctx.font = 'bold 10px Courier New, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#7ef08a';
+      ctx.fillRect(pad.left + 4, 8, 10, 4);
+      ctx.fillText('GELİR', pad.left + 18, 10);
+      ctx.fillStyle = '#ff8b8b';
+      ctx.fillRect(pad.left + 64, 8, 10, 4);
+      ctx.fillText('GİDER', pad.left + 78, 10);
+    } else {
+      const baseY = valToY(Math.max(0, minVal));
+      if (n > 1) {
+        ctx.fillStyle = 'rgba(103, 201, 255, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(idxToX(0), baseY);
+        for (let i = 0; i < n; i++) ctx.lineTo(idxToX(i), valToY(entries[i].bitis));
+        ctx.lineTo(idxToX(n - 1), baseY);
+        ctx.closePath();
+        ctx.fill();
+
+        for (let i = 0; i < n - 1; i++) {
+          ctx.save();
+          ctx.strokeStyle = '#67c9ff';
+          ctx.lineWidth = 2.2;
+          if (entries[i + 1].durum === 'Devam Ediyor') ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(idxToX(i), valToY(entries[i].bitis));
+          ctx.lineTo(idxToX(i + 1), valToY(entries[i + 1].bitis));
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else {
+        const x = idxToX(0);
+        const y = valToY(entries[0].bitis);
+        ctx.fillStyle = 'rgba(103, 201, 255, 0.25)';
+        ctx.fillRect(x - 10, Math.min(y, baseY), 20, Math.abs(y - baseY));
+      }
+
+      for (let i = 0; i < n; i++) {
+        const rec = entries[i];
+        const x = idxToX(i);
+        const y = valToY(rec.bitis);
+        const isSel = i === hiIdx;
+        if (isSel) {
+          ctx.beginPath();
+          ctx.arc(x, y, 7, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(246, 218, 139, 0.25)';
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, isSel ? 4.5 : 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = rec.durum === 'Devam Ediyor' ? '#131720' : '#67c9ff';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isSel ? '#f6da8b' : '#67c9ff';
+        ctx.stroke();
+      }
+    }
+
+    // X ekseni etiketleri
+    const stepX = Math.max(1, Math.ceil(n / 8));
+    ctx.font = '10px Courier New, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let i = 0; i < n; i++) {
+      if (i === 0 || i === n - 1 || i === hiIdx || i % stepX === 0) {
+        const x = idxToX(i);
+        ctx.fillStyle = i === hiIdx ? '#f6da8b' : '#8d99ab';
+        ctx.fillText(`G${entries[i].gun}`, x, pad.top + plotH + 8);
+      }
+    }
+
+    return entries.map((rec, i) => ({ x: idxToX(i), idx: i, rec }));
+  }
+
+  // 11. Gün Sonu Gelir-Gider Raporu + Trend Grafiği
   function openReport(endOfDay = false) {
     if (state.reportOpen) return;
+    if (!endOfDay) SoundFX.play('click', true);
     const entries = [...state.history];
     if (!endOfDay) {
       const currentDay = Math.floor(state.clock / 60) + 1;
@@ -1798,6 +3792,8 @@
     state.paused = true;
     state.reportOpen = true;
     let idx = entries.length - 1;
+    let hoverIdx = null;
+    let plotPoints = [];
 
     const headerTitle = el('h3');
     const statusLbl = el('div', { style: 'font-size:12px; font-weight:700;' });
@@ -1852,24 +3848,133 @@
       ]),
     ]);
 
+    // Trend bölümü
+    const trendTabs = el('div', { className: 'trend-tabs' });
+    const trendCanvas = el('canvas', {
+      className: 'trend-canvas',
+      'aria-label': 'Günlük kâr-zarar trend grafiği',
+    });
+    const trendReadout = el('div', { className: 'trend-readout' });
+    const trendSection = el('div', { className: 'trend-section' }, [
+      el('div', { className: 'trend-head' }, [
+        el('span', { className: 'trend-title', text: 'GÜNLÜK TREND ÇİZGİ GRAFİĞİ' }),
+        trendTabs,
+      ]),
+      el('div', { className: 'trend-canvas-wrap' }, [trendCanvas]),
+      trendReadout,
+    ]);
+
     const netLbl = el('div', { className: 'rep-net' });
     const cashLbl = el('div', { className: 'rep-meta' });
     const statLbl = el('div', { className: 'rep-meta', style: 'color:#b8c4d4;' });
 
-    const prevBtn = el('button', { className: 'btn', text: '◀ Önceki', onClick: () => { if (idx > 0) { idx -= 1; renderPage(); } } });
-    const nextBtn = el('button', { className: 'btn', text: 'Sonraki ▶', onClick: () => { if (idx < entries.length - 1) { idx += 1; renderPage(); } } });
+    const prevBtn = el('button', {
+      className: 'btn',
+      text: '◀ Önceki',
+      onClick: () => {
+        if (idx > 0) {
+          SoundFX.play('click', true);
+          idx -= 1;
+          renderPage();
+        }
+      },
+    });
+    const nextBtn = el('button', {
+      className: 'btn',
+      text: 'Sonraki ▶',
+      onClick: () => {
+        if (idx < entries.length - 1) {
+          SoundFX.play('click', true);
+          idx += 1;
+          renderPage();
+        }
+      },
+    });
     const pageLbl = el('span', { style: 'min-width:95px; text-align:center;' });
-
     const actions = el('div', { className: 'modal-actions' });
 
     const body = el('div', {}, [
       el('div', { className: 'report-header' }, [headerTitle, statusLbl]),
       el('div', { className: 'cols-2' }, [incBox, expBox]),
       chart,
+      trendSection,
       el('div', { className: 'rep-summary' }, [netLbl, cashLbl, statLbl]),
       el('div', { className: 'rep-nav' }, [prevBtn, pageLbl, nextBtn]),
       actions,
     ]);
+
+    function updateReadout(targetIdx) {
+      const rec = entries[targetIdx];
+      if (!rec) return;
+      const sign = rec.net >= 0 ? '+' : '';
+      const tag = rec.durum === 'Devam Ediyor' ? ' (Devam)' : '';
+      const hint = entries.length === 1 ? ' • Günler ilerledikçe çizgi uzar' : ' • Noktaya tıklayarak güne git';
+      trendReadout.textContent = `Gün ${rec.gun}${tag}: Net ${sign}${rec.net} TL | Gelir ${rec.gelir} | Gider ${rec.gider} | Kasa ${rec.bitis} TL${hint}`;
+    }
+
+    function renderTrendTabs() {
+      trendTabs.textContent = '';
+      for (const [mKey, label] of [
+        ['net', 'Net Kâr/Zarar'],
+        ['inout', 'Gelir / Gider'],
+        ['cash', 'Kasa Akışı'],
+      ]) {
+        trendTabs.appendChild(el('button', {
+          className: 'trend-tab' + (state.trendMode === mKey ? ' active' : ''),
+          text: label,
+          onClick: () => {
+            SoundFX.play('click', true);
+            state.trendMode = mKey;
+            renderTrendTabs();
+            redrawTrend();
+          },
+        }));
+      }
+    }
+
+    function redrawTrend() {
+      plotPoints = drawTrendChart(trendCanvas, entries, state.trendMode, idx, hoverIdx);
+      updateReadout(hoverIdx != null ? hoverIdx : idx);
+    }
+
+    function findNearestIdx(clientX) {
+      if (!plotPoints.length) return idx;
+      const rect = trendCanvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      let bestI = plotPoints[0].idx;
+      let bestDist = Infinity;
+      for (const pt of plotPoints) {
+        const d = Math.abs(pt.x - x);
+        if (d < bestDist) {
+          bestDist = d;
+          bestI = pt.idx;
+        }
+      }
+      return bestI;
+    }
+
+    trendCanvas.addEventListener('pointermove', (e) => {
+      const ni = findNearestIdx(e.clientX);
+      if (ni !== hoverIdx) {
+        hoverIdx = ni;
+        redrawTrend();
+      }
+    });
+    trendCanvas.addEventListener('pointerleave', () => {
+      if (hoverIdx !== null) {
+        hoverIdx = null;
+        redrawTrend();
+      }
+    });
+    trendCanvas.addEventListener('click', (e) => {
+      const ni = findNearestIdx(e.clientX);
+      if (ni !== idx) {
+        SoundFX.play('click', true);
+        idx = ni;
+        hoverIdx = null;
+        renderPage();
+      }
+    });
 
     function renderPage() {
       const rec = entries[idx];
@@ -1889,11 +3994,15 @@
       netLbl.textContent = `Net Kâr / Zarar: ${sign}${rec.net} TL`;
       netLbl.style.color = rec.net >= 0 ? '#7ef08a' : '#ff6b6b';
       cashLbl.textContent = `Kasa: ${rec.baslangic} TL → ${rec.bitis} TL  (Toplam Gelir: ${state.income} | Toplam Gider: ${state.expense})`;
-      statLbl.textContent = `Ayrılan müşteri: ${rec.musteri} kişi • Kantin satışı: ${rec.urun} ürün`;
+      statLbl.textContent = `Ayrılan müşteri: ${rec.musteri} kişi • Kantin satışı: ${rec.urun} ürün • Rozet: ${state.unlockedBadges.size}/${BADGES.length}`;
       pageLbl.textContent = `Kayıt ${idx + 1} / ${entries.length}`;
       prevBtn.disabled = idx === 0;
       nextBtn.disabled = idx === entries.length - 1;
+      redrawTrend();
     }
+
+    const onWinResize = () => redrawTrend();
+    let ro = null;
 
     const m = openModal({
       title: endOfDay ? 'Thraphy — Gün Sonu Gelir-Gider Raporu' : 'Thraphy — Gelir-Gider Raporu',
@@ -1901,6 +4010,11 @@
       body,
       allowClose: !endOfDay,
       onClose: () => {
+        window.removeEventListener('resize', onWinResize);
+        if (ro) {
+          ro.disconnect();
+          ro = null;
+        }
         state.reportOpen = false;
         state.paused = false;
       },
@@ -1912,37 +4026,65 @@
         text: 'Oyunu kaydet (JSON)',
         onClick: () => saveGame(),
       }));
+      actions.appendChild(el('button', {
+        className: 'btn btn-badges',
+        text: `Başarımlar (${state.unlockedBadges.size}/${BADGES.length})`,
+        onClick: () => openBadges(),
+      }));
       if (state.over) {
         actions.appendChild(el('button', {
           className: 'btn btn-danger',
           text: 'Yeniden başlat',
-          onClick: () => resetGame(),
+          onClick: () => {
+            SoundFX.play('click', true);
+            resetGame(true);
+          },
         }));
         actions.appendChild(el('button', {
           className: 'btn',
           text: 'Kapat',
-          onClick: () => m.close(),
+          onClick: () => {
+            SoundFX.play('click', true);
+            m.close();
+          },
         }));
       } else {
         const nextDay = Math.floor(state.clock / 60) + 1;
         actions.appendChild(el('button', {
           className: 'btn btn-gold',
           text: `${nextDay}. Güne Başla`,
-          onClick: () => m.close(),
+          onClick: () => {
+            SoundFX.play('click', true);
+            m.close();
+          },
         }));
       }
     } else {
       actions.appendChild(el('button', {
+        className: 'btn btn-badges',
+        text: `Başarımlar (${state.unlockedBadges.size}/${BADGES.length})`,
+        onClick: () => openBadges(),
+      }));
+      actions.appendChild(el('button', {
         className: 'btn',
         text: 'Kapat',
-        onClick: () => m.close(),
+        onClick: () => {
+          SoundFX.play('click', true);
+          m.close();
+        },
       }));
     }
 
+    renderTrendTabs();
     renderPage();
+    window.addEventListener('resize', onWinResize);
+    if (window.ResizeObserver) {
+      ro = new ResizeObserver(() => redrawTrend());
+      ro.observe(trendCanvas);
+    }
   }
 
-  // 10. JSON Kaydetme ve Yükleme (Python sürümüyle tam uyumlu)
+  // 12. Ortak Kayıt Doğrulama / Serileştirme (JSON + localStorage)
   function sanitizeDaily(raw, fallbackMoney) {
     const base = newDaily(fallbackMoney);
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
@@ -1968,13 +4110,44 @@
     return cleaned;
   }
 
-  function saveGame() {
+  function sanitizeStats(rawStats, fallbackMoney, history, daily) {
+    const base = createDefaultStats(fallbackMoney);
+    if (rawStats && typeof rawStats === 'object' && !Array.isArray(rawStats)) {
+      for (const k of Object.keys(base)) {
+        const n = Number.parseInt(rawStats[k], 10);
+        if (Number.isFinite(n) && n >= 0) base[k] = n;
+      }
+    }
+    base.maxMoney = Math.max(base.maxMoney, fallbackMoney);
+    const histCust = history.reduce((sum, r) => sum + (Number(r.musteri) || 0), 0) + (daily ? daily.musteri : 0);
+    base.customersServed = Math.max(base.customersServed, histCust);
+    const histCant = history.reduce((sum, r) => sum + (Number(r.urun) || 0), 0) + (daily ? daily.urun : 0);
+    base.canteenSales = Math.max(base.canteenSales, histCant);
+    base.maxProfitStreak = Math.max(base.maxProfitStreak, computeBestProfitStreak(history));
+    return base;
+  }
+
+  function sanitizeBadges(rawBadges) {
+    const map = new Map();
+    if (!Array.isArray(rawBadges)) return map;
+    for (const entry of rawBadges) {
+      if (typeof entry === 'string' && BADGE_MAP.has(entry)) {
+        map.set(entry, { id: entry, day: 1, unlockedAt: '' });
+      } else if (entry && typeof entry === 'object' && typeof entry.id === 'string' && BADGE_MAP.has(entry.id)) {
+        const day = Math.max(1, Number.parseInt(entry.day != null ? entry.day : 1, 10) || 1);
+        map.set(entry.id, { id: entry.id, day, unlockedAt: String(entry.unlockedAt || '') });
+      }
+    }
+    return map;
+  }
+
+  function serializeGameData() {
     const seatMap = new Map();
     state.seats.forEach((s, i) => {
       if (s.user) seatMap.set(s.user, i);
     });
 
-    const data = {
+    return {
       version: 1,
       money: state.money,
       income: state.income,
@@ -1985,6 +4158,8 @@
       stock: { ...state.stock },
       daily: { ...state.daily },
       history: [...state.history],
+      stats: { ...state.stats },
+      badges: [...state.unlockedBadges.values()],
       seats: state.seats.map((s) => ({
         kind: s.kind,
         broken: Boolean(s.broken),
@@ -1998,8 +4173,191 @@
         .filter(([p]) => seatMap.has(p))
         .map(([p, it]) => [seatMap.get(p), it]),
     };
+  }
 
+  function applySaveData(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      throw new Error('Kayıt dosyası biçimi geçersiz.');
+    }
+    for (const req of ['money', 'clock', 'seats', 'games', 'stock']) {
+      if (!(req in data)) throw new Error(`Eksik kayıt alanı: ${req}`);
+    }
+
+    const newMoney = Number.parseInt(data.money, 10);
+    if (!Number.isFinite(newMoney)) throw new Error('Geçersiz para değeri.');
+    const newIncome = Number.parseInt(data.income != null ? data.income : 0, 10) || 0;
+    const newExpense = Number.parseInt(data.expense != null ? data.expense : 0, 10) || 0;
+    const newClock = Math.max(0, Number.parseInt(data.clock, 10) || 0);
+    const newOver = data.over != null ? Boolean(data.over) : newMoney < 0;
+
+    if (!Array.isArray(data.games)) throw new Error('Oyun listesi geçersiz.');
+    const newGames = new Set(
+      data.games.filter((g) => typeof g === 'string' && Object.prototype.hasOwnProperty.call(CATALOG, g))
+    );
+    if (!newGames.size) {
+      newGames.add('Counter-Strike 1.6');
+      newGames.add('PES 4');
+    }
+
+    if (!data.stock || typeof data.stock !== 'object' || Array.isArray(data.stock)) {
+      throw new Error('Stok verisi geçersiz.');
+    }
+    const newStock = {};
+    for (const k of Object.keys(MENU)) {
+      const v = Number.parseInt(data.stock[k] != null ? data.stock[k] : 5, 10);
+      newStock[k] = Math.max(0, Number.isFinite(v) ? v : 5);
+    }
+
+    if (!Array.isArray(data.seats) || !data.seats.length) {
+      throw new Error('Masa verisi geçersiz.');
+    }
+    const newSeats = data.seats.slice(0, 12).map((rs) => {
+      if (!rs || typeof rs !== 'object' || (rs.kind !== 'PC' && rs.kind !== 'PS2')) {
+        throw new Error('Geçersiz masa tanımı.');
+      }
+      const lvl = Math.max(1, Math.min(3, Number.parseInt(rs.level != null ? rs.level : 1, 10) || 1));
+      const broken = Boolean(rs.broken);
+      let userObj = null;
+      if (rs.user && typeof rs.user === 'object' && !Array.isArray(rs.user) && !broken) {
+        let gameName = String(rs.user.game || '');
+        if (!Object.prototype.hasOwnProperty.call(CATALOG, gameName)) {
+          const fb = [...newGames].filter((g) => CATALOG[g][0] === rs.kind);
+          gameName = fb.length ? fb[0] : '';
+        }
+        if (gameName) {
+          userObj = {
+            name: String(rs.user.name || 'Müşteri'),
+            color: safeHex(String(rs.user.color || '#426da0')),
+            mood: Math.max(0, Math.min(100, Number.parseInt(rs.user.mood != null ? rs.user.mood : 75, 10) || 0)),
+            time: Math.max(1, Number.parseInt(rs.user.time != null ? rs.user.time : 10, 10) || 1),
+            game: gameName,
+            speech: String(rs.user.speech || ''),
+          };
+        }
+      }
+      return { kind: rs.kind, user: userObj, broken, level: lvl };
+    });
+
+    const newPeople = newSeats.map((s) => s.user).filter(Boolean);
+    const newQuestions = [];
+    if (Array.isArray(data.questions)) {
+      for (const entry of data.questions) {
+        if (Array.isArray(entry) && entry.length === 2) {
+          const [sIdx, qText] = entry;
+          if (Number.isInteger(sIdx) && sIdx >= 0 && sIdx < newSeats.length) {
+            const u = newSeats[sIdx].user;
+            if (u && VALID_QUESTIONS.includes(qText)) newQuestions.push([u, qText]);
+          }
+        }
+      }
+    }
+
+    const newOrders = [];
+    if (Array.isArray(data.orders)) {
+      for (const entry of data.orders) {
+        if (Array.isArray(entry) && entry.length === 2) {
+          const [sIdx, itemName] = entry;
+          if (Number.isInteger(sIdx) && sIdx >= 0 && sIdx < newSeats.length) {
+            const u = newSeats[sIdx].user;
+            if (u && Object.prototype.hasOwnProperty.call(MENU, itemName)) newOrders.push([u, itemName]);
+          }
+        }
+      }
+    }
+
+    const newDailyState = sanitizeDaily(data.daily, newMoney);
+    const newHistory = sanitizeHistory(data.history);
+    const newStats = sanitizeStats(data.stats, newMoney, newHistory, newDailyState);
+    const newBadges = sanitizeBadges(data.badges);
+
+    closeAllModals();
+    clearToasts();
+    state.money = newMoney;
+    state.income = newIncome;
+    state.expense = newExpense;
+    state.clock = newClock;
+    state.over = newOver;
+    state.games = newGames;
+    state.stock = newStock;
+    state.seats = newSeats;
+    state.people = newPeople;
+    state.questions = newQuestions;
+    state.orders = newOrders;
+    state.daily = newDailyState;
+    state.history = newHistory;
+    state.stats = newStats;
+    state.unlockedBadges = newBadges;
+    state.unseenBadges = 0;
+    state.paused = false;
+
+    checkBadges(true);
+    ChiptuneMusic.sync();
+  }
+
+  // Otomatik kayıt (localStorage)
+  function autoSave(force = false) {
+    if (!state.autoSave && !force) return;
+    if (!state.daily || !state.seats.length) return;
     try {
+      const now = new Date();
+      const payload = {
+        version: 1,
+        savedAt: now.toISOString(),
+        game: serializeGameData(),
+      };
+      localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(payload));
+      state.storageError = false;
+      state.lastSavedAt = formatTimeNow(now);
+      updateAutoSaveChip();
+    } catch {
+      state.storageError = true;
+      updateAutoSaveChip();
+    }
+  }
+
+  function clearAutoSave() {
+    state.lastSavedAt = null;
+    try {
+      localStorage.removeItem(AUTO_SAVE_KEY);
+      state.storageError = false;
+    } catch {
+      state.storageError = true;
+    }
+    updateAutoSaveChip();
+  }
+
+  function loadAutoSave() {
+    try {
+      const raw = localStorage.getItem(AUTO_SAVE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      const gameData = (parsed && typeof parsed === 'object' && parsed.game && typeof parsed.game === 'object')
+        ? parsed.game
+        : parsed;
+      applySaveData(gameData);
+      if (parsed && typeof parsed.savedAt === 'string') {
+        const dt = new Date(parsed.savedAt);
+        state.lastSavedAt = Number.isNaN(dt.getTime()) ? null : formatTimeNow(dt);
+      }
+      render();
+      const dayNo = Math.floor(state.clock / 60) + 1;
+      const timeTag = state.lastSavedAt ? ` (${state.lastSavedAt})` : '';
+      if (state.over) {
+        setLog(`Otomatik kayıt yüklendi${timeTag} — Gün ${dayNo} (İFLAS). Yeniden başlat düğmesine basabilirsin.`);
+      } else {
+        const musicHint = ChiptuneMusic.isEnabled() ? ' (Müzik ilk dokunuşta başlar.)' : '';
+        setLog(`Otomatik kayıt yüklendi${timeTag}! Gün ${dayNo}, Kasa: ${state.money} TL${musicHint}`);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // JSON Dışa/İçe Aktarım (Python sürümüyle tam uyumlu)
+  function saveGame() {
+    try {
+      const data = serializeGameData();
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2009,9 +4367,12 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      autoSave();
+      SoundFX.play('save', true);
       setLog('Oyun kaydedildi: thraphy_kayit.json');
       showNotice('Kaydetme Başarılı', 'Oyun thraphy_kayit.json dosyası olarak indirildi.');
     } catch (err) {
+      SoundFX.play('error', true);
       showNotice('Kaydetme Hatası', `Dosya kaydedilemedi: ${err.message}`);
     }
   }
@@ -2021,127 +4382,24 @@
     reader.onload = () => {
       try {
         const data = JSON.parse(String(reader.result));
-        if (!data || typeof data !== 'object' || Array.isArray(data)) {
-          throw new Error('Kayıt dosyası biçimi geçersiz.');
-        }
-        for (const req of ['money', 'clock', 'seats', 'games', 'stock']) {
-          if (!(req in data)) throw new Error(`Eksik kayıt alanı: ${req}`);
-        }
-
-        const newMoney = Number.parseInt(data.money, 10);
-        if (!Number.isFinite(newMoney)) throw new Error('Geçersiz para değeri.');
-        const newIncome = Number.parseInt(data.income != null ? data.income : 0, 10) || 0;
-        const newExpense = Number.parseInt(data.expense != null ? data.expense : 0, 10) || 0;
-        const newClock = Math.max(0, Number.parseInt(data.clock, 10) || 0);
-        const newOver = data.over != null ? Boolean(data.over) : newMoney < 0;
-
-        if (!Array.isArray(data.games)) throw new Error('Oyun listesi geçersiz.');
-        const newGames = new Set(
-          data.games.filter((g) => typeof g === 'string' && Object.prototype.hasOwnProperty.call(CATALOG, g))
-        );
-        if (!newGames.size) {
-          newGames.add('Counter-Strike 1.6');
-          newGames.add('PES 4');
-        }
-
-        if (!data.stock || typeof data.stock !== 'object' || Array.isArray(data.stock)) {
-          throw new Error('Stok verisi geçersiz.');
-        }
-        const newStock = {};
-        for (const k of Object.keys(MENU)) {
-          const v = Number.parseInt(data.stock[k] != null ? data.stock[k] : 5, 10);
-          newStock[k] = Math.max(0, Number.isFinite(v) ? v : 5);
-        }
-
-        if (!Array.isArray(data.seats) || !data.seats.length) {
-          throw new Error('Masa verisi geçersiz.');
-        }
-        const newSeats = data.seats.slice(0, 12).map((rs) => {
-          if (!rs || typeof rs !== 'object' || (rs.kind !== 'PC' && rs.kind !== 'PS2')) {
-            throw new Error('Geçersiz masa tanımı.');
-          }
-          const lvl = Math.max(1, Math.min(3, Number.parseInt(rs.level != null ? rs.level : 1, 10) || 1));
-          const broken = Boolean(rs.broken);
-          let userObj = null;
-          if (rs.user && typeof rs.user === 'object' && !Array.isArray(rs.user) && !broken) {
-            let gameName = String(rs.user.game || '');
-            if (!Object.prototype.hasOwnProperty.call(CATALOG, gameName)) {
-              const fb = [...newGames].filter((g) => CATALOG[g][0] === rs.kind);
-              gameName = fb.length ? fb[0] : '';
-            }
-            if (gameName) {
-              userObj = {
-                name: String(rs.user.name || 'Müşteri'),
-                color: safeHex(String(rs.user.color || '#426da0')),
-                mood: Math.max(0, Math.min(100, Number.parseInt(rs.user.mood != null ? rs.user.mood : 75, 10) || 0)),
-                time: Math.max(1, Number.parseInt(rs.user.time != null ? rs.user.time : 10, 10) || 1),
-                game: gameName,
-                speech: String(rs.user.speech || ''),
-              };
-            }
-          }
-          return { kind: rs.kind, user: userObj, broken, level: lvl };
-        });
-
-        const newPeople = newSeats.map((s) => s.user).filter(Boolean);
-        const newQuestions = [];
-        if (Array.isArray(data.questions)) {
-          for (const entry of data.questions) {
-            if (Array.isArray(entry) && entry.length === 2) {
-              const [sIdx, qText] = entry;
-              if (Number.isInteger(sIdx) && sIdx >= 0 && sIdx < newSeats.length) {
-                const u = newSeats[sIdx].user;
-                if (u && VALID_QUESTIONS.includes(qText)) newQuestions.push([u, qText]);
-              }
-            }
-          }
-        }
-
-        const newOrders = [];
-        if (Array.isArray(data.orders)) {
-          for (const entry of data.orders) {
-            if (Array.isArray(entry) && entry.length === 2) {
-              const [sIdx, itemName] = entry;
-              if (Number.isInteger(sIdx) && sIdx >= 0 && sIdx < newSeats.length) {
-                const u = newSeats[sIdx].user;
-                if (u && Object.prototype.hasOwnProperty.call(MENU, itemName)) newOrders.push([u, itemName]);
-              }
-            }
-          }
-        }
-
-        const newDailyState = sanitizeDaily(data.daily, newMoney);
-        const newHistory = sanitizeHistory(data.history);
-
-        closeAllModals();
-        state.money = newMoney;
-        state.income = newIncome;
-        state.expense = newExpense;
-        state.clock = newClock;
-        state.over = newOver;
-        state.games = newGames;
-        state.stock = newStock;
-        state.seats = newSeats;
-        state.people = newPeople;
-        state.questions = newQuestions;
-        state.orders = newOrders;
-        state.daily = newDailyState;
-        state.history = newHistory;
-        state.paused = false;
+        applySaveData(data);
+        autoSave();
         render();
-
+        SoundFX.play('load', true);
         const dayNo = Math.floor(state.clock / 60) + 1;
         if (state.over) {
           setLog(`Kayıt yüklendi (Gün ${dayNo} — İFLAS). Yeniden başlat düğmesine basabilirsin.`);
         } else {
           setLog(`Oyun yüklendi! Gün ${dayNo}, Kasa: ${state.money} TL`);
         }
-        showNotice('Yükleme Başarılı', `Kayıt yüklendi (Gün ${dayNo}, Kasa: ${state.money} TL).`);
+        showNotice('Yükleme Başarılı', `Kayıt yüklendi (Gün ${dayNo}, Kasa: ${state.money} TL, Rozet: ${state.unlockedBadges.size}/${BADGES.length}).`);
       } catch (err) {
+        SoundFX.play('error', true);
         showNotice('Yükleme Hatası', `Kayıt dosyası yüklenemedi: ${err.message}`);
       }
     };
     reader.onerror = () => {
+      SoundFX.play('error', true);
       showNotice('Yükleme Hatası', 'Seçilen dosya okunamadı.');
     };
     reader.readAsText(file, 'utf-8');
@@ -2156,11 +4414,14 @@
   document.getElementById('btnRepair').addEventListener('click', () => openRepair());
   document.getElementById('btnPlay').addEventListener('click', () => openMiniGame());
   document.getElementById('btnRestart').addEventListener('click', () => {
-    showConfirm('Thraphy', 'Yeni oyun başlatılsın mı?', resetGame);
+    SoundFX.play('click', true);
+    showConfirm('Thraphy', 'Yeni oyun başlatılsın mı? (Otomatik kayıt ve rozetler sıfırlanır)', () => resetGame(true));
   });
   document.getElementById('btnReport').addEventListener('click', () => openReport(false));
+  els.btnBadges.addEventListener('click', openBadges);
   document.getElementById('btnSave').addEventListener('click', saveGame);
   document.getElementById('btnLoad').addEventListener('click', () => {
+    SoundFX.play('click', true);
     els.fileInput.value = '';
     els.fileInput.click();
   });
@@ -2169,8 +4430,70 @@
     if (file) loadGameFromFile(file);
   });
 
-  // Oyunu başlat
-  resetGame();
+  els.btnToggleSound.addEventListener('click', () => {
+    const next = !SoundFX.isEnabled();
+    SoundFX.setEnabled(next);
+    savePrefs();
+    updateToggleButtons();
+    if (next) {
+      SoundFX.play('click', true);
+      setLog('8-bit ses efektleri açıldı.');
+    } else {
+      setLog('Ses efektleri kapatıldı.');
+    }
+  });
+
+  els.btnToggleAutoSave.addEventListener('click', () => {
+    SoundFX.play('click', true);
+    state.autoSave = !state.autoSave;
+    savePrefs();
+    if (state.autoSave) {
+      autoSave(true);
+      setLog('Otomatik kayıt (localStorage) açıldı.');
+    } else {
+      setLog('Otomatik kayıt kapatıldı. JSON ile manuel kaydedebilirsin.');
+    }
+    updateToggleButtons();
+    updateAutoSaveChip();
+  });
+
+  els.btnToggleMusic.addEventListener('click', () => {
+    const next = !ChiptuneMusic.isEnabled();
+    ChiptuneMusic.setEnabled(next, true);
+    savePrefs();
+    updateToggleButtons();
+    if (next) {
+      setLog('8-bit chiptune arka plan müziği açıldı.');
+    } else {
+      setLog('Arka plan müziği kapatıldı.');
+    }
+  });
+
+  els.musicVol.addEventListener('input', () => {
+    const val = Number(els.musicVol.value);
+    ChiptuneMusic.setVolume(val);
+    els.musicVolLbl.textContent = `${val}%`;
+    savePrefs();
+  });
+
+  els.btnInstall.addEventListener('click', handleInstallClick);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) autoSave();
+    ChiptuneMusic.sync();
+  });
+  window.addEventListener('pagehide', () => autoSave());
+
+  // Başlatma
+  initPWA();
+  loadPrefs();
+  if (!loadAutoSave()) {
+    resetGame(false);
+  } else {
+    updateToggleButtons();
+    updateAutoSaveChip();
+    updateBadgesButton();
+  }
   setInterval(tick, 1000);
 })();
 </script>
