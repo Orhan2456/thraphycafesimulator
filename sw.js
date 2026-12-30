@@ -28,7 +28,7 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res && res.ok) {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            caches.open(v2).then((cache) => cache.put(event.request, clone));
           }
           return res;
         })
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res && res.ok && res.type === 'basic') {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            caches.open(v2).then((cache) => cache.put(event.request, clone));
           }
           return res;
         })
